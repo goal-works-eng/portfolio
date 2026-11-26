@@ -1,0 +1,71 @@
+@page { size: A4; margin: 13mm 15mm; }
+
+:root {
+  --ink: #18181b;
+  --muted: #52525b;
+  --rule: #d4d4d8;
+  --accent: #1d4ed8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #e4e4e7;
+  color: var(--ink);
+  font: 400 9.6pt/1.42 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+a { color: inherit; text-decoration: none; }
+
+.toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 210mm; margin: 1.5rem auto 0.75rem; font-size: 0.95rem;
+}
+.toolbar a { color: var(--accent); }
+.toolbar button {
+  padding: 0.45rem 1rem; border: 0; border-radius: 6px;
+  background: var(--accent); color: #fff; font: inherit; cursor: pointer;
+}
+
+.page {
+  width: 210mm; min-height: 297mm; margin: 0 auto 2rem; padding: 13mm 15mm;
+  background: #fff; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.12);
+}
+
+header { padding-bottom: 3.2mm; border-bottom: 2px solid var(--accent); }
+h1 { font-size: 22pt; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.title { margin-top: 0.6mm; color: var(--accent); font-size: 11pt; font-weight: 600; }
+.contacts { display: flex; flex-wrap: wrap; gap: 0.5mm 5mm; margin-top: 1.6mm; color: var(--muted); font-size: 8.6pt; }
+
+section { margin-top: 4mm; }
+h2 {
+  margin-bottom: 1.8mm; padding-bottom: 0.8mm; border-bottom: 1px solid var(--rule);
+  color: var(--accent); font-size: 9pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+.skills { display: grid; grid-template-columns: 36mm 1fr; gap: 0.9mm 3mm; }
+.skills dt { font-weight: 600; }
+.skills dd { color: var(--muted); }
+
+.entry + .entry { margin-top: 2.8mm; }
+.entry.compact + .entry.compact { margin-top: 1.8mm; }
+.entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+h3 { font-size: 10pt; font-weight: 650; }
+.date { flex: none; color: var(--muted); font-size: 8.8pt; }
+.org { color: var(--accent); font-weight: 550; font-size: 9pt; }
+.entry ul { margin-top: 0.8mm; padding-left: 4.2mm; }
+.entry li + li { margin-top: 0.4mm; }
+.entry.compact p:not(.org) { color: var(--muted); }
+
+@media print {
+  body { background: #fff; }
+  .toolbar { display: none; }
+  .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  /* Jobs may split across pages, but never between a heading and its first lines. */
+  .entry.compact, .entry li { break-inside: avoid; }
+  h2, .entry-head, .org { break-after: avoid; }
+}
