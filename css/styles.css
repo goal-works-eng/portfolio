@@ -165,6 +165,7 @@ h1 {
   font-weight: 600; text-decoration: none;
 }
 .ask button:hover, .button:hover { filter: brightness(1.08); }
+.button .btn-icon { width: 1.15em; height: 1.15em; margin-right: 0.5em; vertical-align: -0.22em; }
 .button.ghost { background: transparent; color: var(--text); border-color: var(--line); }
 .button.ghost:hover { border-color: var(--muted); filter: none; }
 
