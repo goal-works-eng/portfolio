@@ -17,7 +17,8 @@
     remote: "Working remotely with teams worldwide",
     availability:
       "I'm available for new projects: AI/ML engineering, LLM evaluation work, or a full-stack product that needs to work reliably.",
-    email: "", // optional; leave empty to show no email anywhere
+    email: "", // shown on the website and in the chat; leave empty to show none there
+    resumeEmail: "sentercsu@gmail.com", // shown on the résumé only, in place of Telegram
     website: "", // set to the new domain (e.g. "https://example.com") once it's live; the résumé shows it
     resumeUrl: "assets/Kazuki_Nagayama_Resume.pdf",
     languages: ["English"],

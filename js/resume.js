@@ -23,11 +23,13 @@
 
   const section = (title, ...body) => el("section", null, el("h2", { text: title }), ...body);
 
+  const email = data.resumeEmail || data.email;
   const contacts = [
     data.location && { text: data.location },
-    data.email && { text: data.email, href: "mailto:" + data.email },
+    email && { text: email, href: "mailto:" + email },
     data.phone && { text: data.phone, href: "tel:" + data.phone.replace(/[^\d+]/g, "") },
-    ...arr(data.socials).map((s) => ({
+    // With an email on the résumé, Telegram is left off; other profiles (e.g. GitHub) stay.
+    ...arr(data.socials).filter((s) => !(email && /t\.me\//.test(s.url))).map((s) => ({
       // Telegram reads best as its handle; other links as a bare URL.
       text: /t\.me\//.test(s.url) ? "Telegram: @" + s.url.split("/").pop() : bare(s.url),
       href: s.url,
