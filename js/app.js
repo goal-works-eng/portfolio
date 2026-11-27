@@ -73,11 +73,32 @@
 
   /* ---------- page ---------- */
 
+  // Splits the headline so each highlighted phrase becomes a 3D (extruded) span.
+  function headlineParts(text, highlights) {
+    const phrases = highlights.filter((h) => h && text.includes(h));
+    if (!phrases.length) return [text];
+    const pattern = new RegExp("(" + phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
+    const parts = text.split(pattern).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+      if (!phrases.includes(parts[i])) { out.push(parts[i]); continue; }
+      const word = el("span", { class: "extrude", text: parts[i] });
+      // Keep punctuation right after a 3D word on the same line ("products," / "up.").
+      const next = parts[i + 1] || "";
+      const punct = /^[.,;:!?]+/.exec(next);
+      if (punct) {
+        out.push(el("span", { class: "nowrap" }, word, punct[0]));
+        parts[i + 1] = next.slice(punct[0].length);
+      } else out.push(word);
+    }
+    return out.filter((p) => p !== "");
+  }
+
   function renderHero() {
     $("#brand").textContent = data.name || "";
     $("#hero-badge").hidden = !data.availability;
     $("#hero-role").textContent = [data.role, data.location].filter(Boolean).join(" · ");
-    $("#hero-headline").textContent = data.headline || data.name || "";
+    $("#hero-headline").append(...headlineParts(data.headline || data.name || "", arr(data.headlineHighlights)));
     $("#hero-tagline").textContent = data.tagline || "";
     $("#hero-chips").append(...bot.starters(data).map(chip));
 

@@ -6,6 +6,7 @@ A static portfolio site with an AI chat assistant, plus a printable résumé, al
 |---|---|
 | `js/data.js` | **All content.** Edit this to update the site, the chat and the résumé. |
 | `index.html`, `css/styles.css`, `js/app.js` | The site. |
+| `js/hero3d.js` | 3D network sphere behind the hero and the headline tilt (plain canvas, no library). |
 | `js/chat-engine.js` | Offline chat answers (used when the AI endpoint isn't available). |
 | `netlify/functions/chat.mjs` | AI chat endpoint (`/api/chat`), calls Claude with `js/data.js` as its only source of facts. |
 | `resume.html`, `css/resume.css`, `js/resume.js` | Printable résumé. |

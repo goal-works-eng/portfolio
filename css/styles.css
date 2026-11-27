@@ -58,7 +58,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; overflow-x: clip; }
 
 body {
   margin: 0;
@@ -136,7 +136,43 @@ h3 { font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 
 /* ---------- hero ---------- */
 
-.hero { padding: 6rem 0 5rem; border-top: 0; }
+.hero { position: relative; isolation: isolate; padding: 6rem 0 5rem; border-top: 0; }
+
+/* Full-width 3D canvas behind the hero content (see js/hero3d.js). */
+.hero-canvas {
+  position: absolute; z-index: -1; top: 0; left: 50%;
+  width: 100vw; height: 100%; transform: translateX(-50%);
+  pointer-events: none;
+}
+/* On wide screens the sphere sits to the right; fade its left side so text stays clear. */
+@media (min-width: 900px) {
+  .hero-canvas {
+    -webkit-mask-image: linear-gradient(to right, transparent 40%, #000 72%);
+    mask-image: linear-gradient(to right, transparent 40%, #000 72%);
+  }
+}
+
+/* Headline tilts slightly with the mouse; highlighted words stand out in 3D. */
+.hero h1 {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-origin: 30% 50%;
+  transform-style: preserve-3d;
+}
+.nowrap { white-space: nowrap; }
+.extrude {
+  --ex-1: color-mix(in srgb, var(--accent) 72%, #000);
+  --ex-2: color-mix(in srgb, var(--accent) 52%, #000);
+  --ex-3: color-mix(in srgb, var(--accent) 34%, #000);
+  display: inline-block;
+  margin-right: 0.07em; /* room for the extrusion so following punctuation stays visible */
+  color: var(--accent);
+  transform: translateZ(14px);
+  text-shadow:
+    1px 1px 0 var(--ex-1), 2px 2px 0 var(--ex-1),
+    3px 3px 0 var(--ex-2), 4px 4px 0 var(--ex-2),
+    5px 5px 0 var(--ex-3), 6px 6px 0 var(--ex-3),
+    10px 12px 22px rgba(0, 0, 0, 0.35);
+}
 
 .eyebrow { color: var(--accent); font-weight: 600; font-size: 0.95rem; }
 
@@ -190,7 +226,16 @@ h1 {
 }
 .stats > div { display: flex; flex-direction: column-reverse; gap: 0.2rem; }
 .stats dt { color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
-.stats dd { margin: 0; font-size: 2rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; }
+.stats dd {
+  margin: 0; font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  color: var(--accent);
+  /* Smaller version of the headline's 3D extrusion. */
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--accent) 65%, #000),
+    2px 2px 0 color-mix(in srgb, var(--accent) 50%, #000),
+    3px 3px 0 color-mix(in srgb, var(--accent) 35%, #000),
+    6px 7px 12px rgba(0, 0, 0, 0.3);
+}
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .hero .chips { margin-top: 1rem; }
