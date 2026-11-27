@@ -105,4 +105,13 @@
   );
 
   document.title = data.name + " · Résumé";
+
+  // Theme toggle (shared localStorage key with the main site).
+  const toggle = document.getElementById("theme-toggle");
+  if (toggle) toggle.addEventListener("click", () => {
+    const html = document.documentElement;
+    const isDark = html.dataset.theme ? html.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    html.dataset.theme = isDark ? "light" : "dark";
+    try { localStorage.setItem("theme", html.dataset.theme); } catch (e) { /* private mode */ }
+  });
 })();
