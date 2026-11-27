@@ -35,10 +35,10 @@
     <div class="grid two">
       <section class="panel">
         <div class="row"><h2 style="margin:0">Code</h2><span class="spacer"></span>
-          <select id="lang" style="width:auto;margin:0"><option value="python">Python</option><option value="js">JavaScript</option></select>
-          <select id="sample" style="width:auto;margin:0"></select>
+          <select id="lang" style="width:auto;margin:0" aria-label="Language"><option value="python">Python</option><option value="js">JavaScript</option></select>
+          <select id="sample" style="width:auto;margin:0" aria-label="Sample code"></select>
         </div>
-        <textarea class="code" id="code" spellcheck="false" style="min-height:22rem;margin-top:.75rem"></textarea>
+        <textarea class="code" id="code" spellcheck="false" aria-label="Code to evaluate" style="min-height:22rem;margin-top:.75rem"></textarea>
         <div class="row" style="margin-top:.75rem">
           <button class="btn" type="button" id="analyze">Evaluate</button>
           <button class="btn ghost" type="button" id="run">Run in sandbox (JS only)</button>
