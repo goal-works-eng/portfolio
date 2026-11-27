@@ -17,10 +17,37 @@ const server = http.createServer((req, res) => {
     if (mode === "auth") { res.statusCode = 401; return res.end(JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } })); }
     if (mode === "ratelimit") { res.statusCode = 429; res.setHeader("x-should-retry", "false"); return res.end(JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "slow down" } })); }
     const base = { id: "msg_test", type: "message", role: "assistant", model: lastRequest.body.model, usage: { input_tokens: 10, output_tokens: 5 } };
+    if (lastRequest.body.stream) return streamSse(res, base);
     if (mode === "refusal") return res.end(JSON.stringify({ ...base, content: [], stop_reason: "refusal", stop_details: { type: "refusal", category: null, explanation: null } }));
     res.end(JSON.stringify({ ...base, stop_reason: "end_turn", content: [{ type: "thinking", thinking: "", signature: "x" }, { type: "text", text: "I fine-tune **language and vision models**." }] }));
   });
 });
+// Streaming responses in the Messages API's server-sent-events format.
+const STREAM_CHUNKS = ["I fine-tune ", "**language and ", "vision models**."];
+function streamSse(res, base) {
+  res.setHeader("content-type", "text/event-stream");
+  const ev = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+  ev("message_start", { message: { ...base, content: [], stop_reason: null, usage: { input_tokens: 10, output_tokens: 0 } } });
+  if (mode === "refusal") {
+    ev("message_delta", { delta: { stop_reason: "refusal", stop_details: { type: "refusal", category: null, explanation: null } }, usage: { output_tokens: 0 } });
+    ev("message_stop", {});
+    return res.end();
+  }
+  ev("content_block_start", { index: 0, content_block: { type: "text", text: "" } });
+  for (const text of STREAM_CHUNKS) ev("content_block_delta", { index: 0, delta: { type: "text_delta", text } });
+  ev("content_block_stop", { index: 0 });
+  if (mode === "stream-break") return setTimeout(() => res.destroy(), 50); // connection drops mid-reply (after the chunks are flushed)
+  ev("message_delta", { delta: { stop_reason: "end_turn" }, usage: { output_tokens: 12 } });
+  ev("message_stop", {});
+  res.end();
+}
+
+// Reads the function's NDJSON stream into an array of messages.
+async function readLines(response) {
+  const text = await response.text();
+  return text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+}
+
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${server.address().port}`;
 process.env.ANTHROPIC_API_KEY = "test-key";
@@ -103,6 +130,40 @@ await check("per-visitor rate limit kicks in after 30 messages", async () => {
   let last;
   for (let i = 0; i < 31; i++) last = await post({ messages: [{ role: "user", content: "hi" }] }, "7.7.7.7");
   assert(last.status === 429, "status " + last.status);
+});
+
+await check("stream: relays text chunks as NDJSON, then end", async () => {
+  mode = "ok";
+  const res = await post({ messages: [{ role: "user", content: "What do you do?" }], stream: true }, "9.9.9.1");
+  assert(res.status === 200, "status " + res.status);
+  assert((res.headers.get("content-type") || "").includes("ndjson"), "content-type " + res.headers.get("content-type"));
+  assert(lastRequest.body.stream === true, "upstream request should stream");
+  const lines = await readLines(res);
+  const text = lines.filter((l) => l.t === "d").map((l) => l.v).join("");
+  assert(text === STREAM_CHUNKS.join(""), "text " + JSON.stringify(text));
+  assert(lines.at(-1).t === "end", "last line " + JSON.stringify(lines.at(-1)));
+});
+
+await check("stream: refusal with no text sends the polite refusal message", async () => {
+  mode = "refusal";
+  const lines = await readLines(await post({ messages: [{ role: "user", content: "x" }], stream: true }, "9.9.9.2"));
+  const text = lines.filter((l) => l.t === "d").map((l) => l.v).join("");
+  assert(text.includes("I can't help with that one"), "text " + JSON.stringify(text));
+  assert(lines.at(-1).t === "end", "last line " + JSON.stringify(lines.at(-1)));
+});
+
+await check("stream: dropped connection mid-reply ends with an error line", async () => {
+  mode = "stream-break";
+  const lines = await readLines(await post({ messages: [{ role: "user", content: "x" }], stream: true }, "9.9.9.3"));
+  assert(lines.some((l) => l.t === "d"), "expected partial text");
+  assert(lines.at(-1).t === "error", "last line " + JSON.stringify(lines.at(-1)));
+});
+
+await check("stream: bad API key still returns 503 before streaming", async () => {
+  mode = "auth";
+  const res = await post({ messages: [{ role: "user", content: "x" }], stream: true }, "9.9.9.4");
+  assert(res.status === 503, "status " + res.status);
+  mode = "ok";
 });
 
 await check("missing API key -> 503", async () => {
