@@ -62,7 +62,7 @@
       <section class="panel">
         <h2>2. DPO preference pairs</h2>
         <p class="muted small">DPO trains on pairs: for the same prompt, a preferred ("chosen") and a dispreferred ("rejected") answer. Here the rejected answers are overconfident or unsafe.</p>
-        <select id="pair-select" style="margin-top:.6rem"></select>
+        <select id="pair-select" style="margin-top:.6rem" aria-label="Choose a preference pair"></select>
         <p class="small" style="margin-top:.6rem"><strong>Prompt:</strong> <span id="pair-prompt"></span></p>
         <div class="pair"><div><span class="badge good">✓ Chosen</span><p id="chosen" style="margin-top:.4rem"></p></div><div><span class="badge bad">✗ Rejected</span><p id="rejected" style="margin-top:.4rem"></p></div></div>
         <p class="muted small" id="pair-why" style="margin-top:.6rem"></p>
@@ -82,7 +82,7 @@
     <section class="panel" style="margin-top:1.25rem">
       <div class="row"><h2 style="margin:0">4. Training config</h2><span class="spacer"></span><button class="btn ghost small" type="button" id="copy">Copy</button></div>
       <p class="muted small">Generated from the planner settings above (Hugging Face PEFT + TRL style).</p>
-      <pre class="cfg" id="config"></pre>
+      <pre class="cfg" id="config" tabindex="0" aria-label="Generated training config"></pre>
     </section>
 
     <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>.</p>

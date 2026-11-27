@@ -230,7 +230,7 @@
       return { c, exact: exact / total, within: within / total };
     });
     $("#agreement").replaceChildren(el("table", null,
-      el("thead", null, el("tr", null, el("th", { text: "Criterion" }), el("th", { class: "num", text: "Exact" }), el("th", { class: "num", text: "Within 1" }), el("th", { text: "" }))),
+      el("thead", null, el("tr", null, el("th", { text: "Criterion" }), el("th", { class: "num", text: "Exact" }), el("th", { class: "num", text: "Within 1" }), el("th", { text: "Status" }))),
       el("tbody", null, rows.map((r) => el("tr", null,
         el("td", { text: r.c }),
         el("td", { class: "num", text: pct(r.exact) }),
@@ -249,7 +249,7 @@
       const a = ex.answers[m.id];
       const avg = mean(a.scores);
       return el("div", { class: "answer" },
-        el("h4", null, el("span", { class: "swatch", style: "background:" + m.color }), m.name, "  ",
+        el("h3", null, el("span", { class: "swatch", style: "background:" + m.color }), m.name, "  ",
           el("span", { class: "badge " + (avg >= 4 ? "good" : avg >= 3 ? "warn" : "bad"), text: fmt(avg, 1) + " / 5" })),
         el("pre", { text: a.text }),
         el("p", { class: "muted small", text: "Grader note: " + a.note }),

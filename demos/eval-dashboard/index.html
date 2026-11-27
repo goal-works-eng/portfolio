@@ -24,7 +24,7 @@
     .tooltip { position: absolute; pointer-events: none; padding: .45rem .6rem; border-radius: 8px; background: var(--text); color: var(--bg); font-size: .8rem; white-space: nowrap; transform: translate(-50%, -110%); }
     .answers { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin-top: .75rem; }
     .answer { padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: .88rem; }
-    .answer h4 { margin: 0 0 .4rem; font-size: .88rem; }
+    .answer h3 { margin: 0 0 .4rem; font-size: .88rem; }
     .answer pre { margin: .4rem 0; white-space: pre-wrap; font-family: var(--mono); font-size: .8rem; }
   </style>
   <script defer src="../demo.js"></script>
@@ -67,7 +67,7 @@
     </div>
 
     <section class="panel" style="margin-top:1.25rem">
-      <div class="row"><h2 style="margin:0">Side-by-side comparison</h2><span class="spacer"></span><select id="example" style="width:auto;margin:0"></select></div>
+      <div class="row"><h2 style="margin:0">Side-by-side comparison</h2><span class="spacer"></span><select id="example" style="width:auto;margin:0" aria-label="Choose an example"></select></div>
       <p class="muted small" id="example-prompt" style="margin-top:.6rem"></p>
       <div class="answers" id="answers"></div>
     </section>

@@ -2,7 +2,7 @@
 
 :root {
   --bg: #fafafa; --surface: #ffffff; --text: #18181b; --muted: #52525b; --line: #e4e4e7;
-  --accent: #2563eb; --accent-text: #ffffff; --accent-soft: #e0eaff;
+  --accent: #2563eb; --accent-text: #ffffff; --accent-soft: #e0eaff; --accent-ink: #1d4ed8;
   --good: #15803d; --warn: #b45309; --bad: #b91c1c;
   --good-soft: #dcfce7; --warn-soft: #fef3c7; --bad-soft: #fee2e2;
   --radius: 12px; --width: 1080px;
@@ -11,7 +11,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #09090b; --surface: #131316; --text: #fafafa; --muted: #a1a1aa; --line: #27272a;
-  --accent: #60a5fa; --accent-text: #09090b; --accent-soft: #172140;
+  --accent: #60a5fa; --accent-text: #09090b; --accent-soft: #172140; --accent-ink: #60a5fa;
   --good: #4ade80; --warn: #fbbf24; --bad: #f87171;
   --good-soft: #0f2a1a; --warn-soft: #2e2109; --bad-soft: #2e1111;
   color-scheme: dark;
@@ -19,7 +19,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #09090b; --surface: #131316; --text: #fafafa; --muted: #a1a1aa; --line: #27272a;
-    --accent: #60a5fa; --accent-text: #09090b; --accent-soft: #172140;
+    --accent: #60a5fa; --accent-text: #09090b; --accent-soft: #172140; --accent-ink: #60a5fa;
     --good: #4ade80; --warn: #fbbf24; --bad: #f87171;
     --good-soft: #0f2a1a; --warn-soft: #2e2109; --bad-soft: #2e1111;
     color-scheme: dark;
@@ -52,7 +52,7 @@ button { cursor: pointer; }
 .kind {
   margin-left: auto; padding: 0.15rem 0.65rem; border-radius: 999px;
   font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-ink);
 }
 .kind.concept { background: var(--warn-soft); color: var(--warn); }
 .icon-btn {
@@ -127,7 +127,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .badge.good { background: var(--good-soft); color: var(--good); }
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
 .badge.bad { background: var(--bad-soft); color: var(--bad); }
-.badge.info { background: var(--accent-soft); color: var(--accent); }
+.badge.info { background: var(--accent-soft); color: var(--accent-ink); }
 
 ul.list { margin: 0; padding-left: 1.1rem; }
 ul.list li + li { margin-top: 0.25rem; }
