@@ -6,28 +6,9 @@
    Uses the same ANTHROPIC_API_KEY (and optional CHAT_MODEL) as the chat. */
 import Anthropic from "@anthropic-ai/sdk";
 import { betaJSONSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/beta/json-schema";
+import { MODEL, fallbackParams, json, clientIp, createRateLimiter } from "../lib/shared.mjs";
 
-const MODEL = process.env.CHAT_MODEL || "claude-opus-5-5";
-const FALLBACK_MODELS = new Set(["claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"]);
-
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX = 20; // demo runs per visitor per window (per function instance)
-
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-  });
-
-const hits = new Map();
-function rateLimited(key) {
-  const now = Date.now();
-  const recent = (hits.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.set(key, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > RATE_MAX;
-}
+const rateLimited = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 20 }); // demo runs per visitor
 
 const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
@@ -151,7 +132,7 @@ async function ask(client, { system, prompt, schema }) {
     output_config: { effort: "low", format: betaJSONSchemaOutputFormat(schema) },
     system,
     messages: [{ role: "user", content: prompt }],
-    ...(FALLBACK_MODELS.has(MODEL) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {}),
+    ...fallbackParams(),
   });
   if (response.stop_reason === "refusal") throw new RefusalError();
   if (!response.parsed_output) throw new Error("No structured output (stop_reason: " + response.stop_reason + ")");
@@ -166,8 +147,7 @@ export default async (req, context) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: "AI demos are not configured" }, 503);
 
-  const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || "unknown";
-  if (rateLimited(ip)) return json({ error: "Too many demo runs. Please try again in a few minutes." }, 429);
+  if (rateLimited(clientIp(req, context))) return json({ error: "Too many demo runs. Please try again in a few minutes." }, 429);
 
   let body;
   try {

@@ -24,7 +24,7 @@ jobs:
 
       - name: Check JavaScript syntax
         run: |
-          for f in js/*.js demos/*.js demos/*/main.js netlify/functions/*.mjs scripts/*.mjs tests/*.js tests/*.mjs; do
+          for f in js/*.js demos/*.js demos/*/main.js netlify/functions/*.mjs netlify/lib/*.mjs scripts/*.mjs tests/*.js tests/*.mjs; do
             node --check "$f"
           done
 
