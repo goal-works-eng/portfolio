@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Evaluation Dashboard · Live demo</title>
+  <meta name="description" content="Live demo: rubric scores, failure patterns and grading consistency across three models.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <style>
+    :root { --s1: #257de0; --s2: #f47230; --s3: #00b894; --grid: #e7e7e7; --axis: #c2c2c2; }
+    :root[data-theme="dark"] { --s1: #338ced; --s2: #e76624; --s3: #00a888; --grid: #303030; --axis: #474747; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --s1: #338ced; --s2: #e76624; --s3: #00a888; --grid: #303030; --axis: #474747; } }
+    .tiles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin-top: 1.5rem; }
+    .tile .label { color: var(--muted); font-size: .84rem; }
+    .tile .value { font-size: 1.9rem; font-weight: 750; letter-spacing: -.02em; }
+    .swatch { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .4rem; vertical-align: -.05rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .86rem; color: var(--muted); }
+    .chart-wrap { position: relative; margin-top: .75rem; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart-wrap text { fill: var(--muted); font-size: 11px; }
+    .tooltip { position: absolute; pointer-events: none; padding: .45rem .6rem; border-radius: 8px; background: var(--text); color: var(--bg); font-size: .8rem; white-space: nowrap; transform: translate(-50%, -110%); }
+    .answers { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin-top: .75rem; }
+    .answer { padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: .88rem; }
+    .answer h4 { margin: 0 0 .4rem; font-size: .88rem; }
+    .answer pre { margin: .4rem 0; white-space: pre-wrap; font-family: var(--mono); font-size: .8rem; }
+  </style>
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind">Live demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>LLM Evaluation Dashboard</h1>
+    <p class="lede">Rubric scores for three models across 80 evaluation items: where each model is strong, which failure patterns keep recurring, and how consistently two graders scored the same answers.</p>
+    <p class="note">Rebuilt with synthetic sample data. The original was client work under NDA; model names and items here are placeholders.</p>
+    <div class="stack"><span>JavaScript</span><span>SVG charts</span><span>Rubric scoring</span><span>Inter-grader agreement</span></div>
+
+    <div class="row" style="margin-top:1.75rem" role="group" aria-label="Filter by task category" id="filters"></div>
+    <div class="tiles" id="tiles"></div>
+
+    <section class="panel" style="margin-top:1.25rem">
+      <div class="row"><h2 style="margin:0">Mean score by rubric criterion (1–5)</h2><span class="spacer"></span><button class="btn ghost small" type="button" id="toggle-table" aria-pressed="false">Show as table</button></div>
+      <div class="legend" id="legend" style="margin-top:.6rem"></div>
+      <div class="chart-wrap" id="chart"></div>
+      <div class="table-wrap" id="chart-table" hidden></div>
+    </section>
+
+    <div class="grid two">
+      <section class="panel">
+        <h2>Recurring failure patterns</h2>
+        <p class="muted small">Items where a grader gave 2 or less on the related criterion.</p>
+        <div class="table-wrap" id="failures" style="margin-top:.6rem"></div>
+      </section>
+      <section class="panel">
+        <h2>Grading consistency</h2>
+        <p class="muted small">Two graders scored every answer independently. Exact = same score; within 1 = scores at most one point apart.</p>
+        <div class="table-wrap" id="agreement" style="margin-top:.6rem"></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:1.25rem">
+      <div class="row"><h2 style="margin:0">Side-by-side comparison</h2><span class="spacer"></span><select id="example" style="width:auto;margin:0"></select></div>
+      <p class="muted small" id="example-prompt" style="margin-top:.6rem"></p>
+      <div class="answers" id="answers"></div>
+    </section>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>.</p>
+  </main>
+</body>
+</html>

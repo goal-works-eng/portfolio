@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinical NLP Fine-Tuning (Llama 3) · Concept demo</title>
+  <meta name="description" content="Concept demo: QLoRA memory planner, DPO preference pairs and a generated training config.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <style>
+    .controls { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+    .controls label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+    .stackbar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; margin-top: .75rem; gap: 2px; background: var(--surface); }
+    .stackbar span { display: block; height: 100%; }
+    .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .5rem; font-size: .82rem; color: var(--muted); }
+    .sw { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .35rem; vertical-align: -.05rem; }
+    :root { --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; }
+    :root[data-theme="dark"] { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; } }
+    .pair { display: grid; gap: .6rem; grid-template-columns: 1fr 1fr; margin-top: .6rem; }
+    .pair > div { padding: .7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: .88rem; }
+    @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+    pre.cfg { margin: .5rem 0 0; padding: .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: .78rem; overflow: auto; max-height: 24rem; }
+    input[type="range"] { width: 100%; }
+  </style>
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind concept">Concept demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>Clinical NLP Fine-Tuning (Llama 3)</h1>
+    <p class="lede">The planning side of a QLoRA + DPO fine-tune: estimate GPU memory for different settings, see how DPO preference pairs shape the training signal, and export a ready-to-use training config.</p>
+    <p class="note concept">A working tool from a design case study. Memory figures are estimates from standard formulas, not measurements; real usage varies with the framework and kernels. Example pairs are illustrative, not clinical guidance.</p>
+    <div class="stack"><span>QLoRA</span><span>DPO</span><span>PEFT</span><span>bitsandbytes</span><span>Memory planning</span></div>
+
+    <section class="panel" style="margin-top:2rem">
+      <h2>1. GPU memory planner</h2>
+      <div class="controls">
+        <div><label for="model">Base model</label><select id="model"></select></div>
+        <div><label for="bits">Base weights</label><select id="bits"><option value="4">4-bit NF4 (QLoRA)</option><option value="8">8-bit</option><option value="16">16-bit (LoRA)</option></select></div>
+        <div><label for="targets">LoRA targets</label><select id="targets"><option value="attn">Attention (q, k, v, o)</option><option value="all" selected>Attention + MLP</option></select></div>
+        <div><label for="rank">LoRA rank r</label><select id="rank"><option>8</option><option selected>16</option><option>32</option><option>64</option></select></div>
+        <div><label for="seq">Sequence length</label><select id="seq"><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select></div>
+        <div><label for="batch">Micro-batch size</label><select id="batch"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></div>
+        <div><label for="ckpt">Gradient checkpointing</label><select id="ckpt"><option value="1" selected>On</option><option value="0">Off</option></select></div>
+      </div>
+      <div class="row" style="margin-top:1.25rem"><div class="big" id="total"></div><div class="muted small" id="total-note"></div></div>
+      <div class="stackbar" id="bar" role="img"></div>
+      <div class="legend" id="legend"></div>
+      <div class="table-wrap" style="margin-top:.75rem" id="gpus"></div>
+    </section>
+
+    <div class="grid two">
+      <section class="panel">
+        <h2>2. DPO preference pairs</h2>
+        <p class="muted small">DPO trains on pairs: for the same prompt, a preferred ("chosen") and a dispreferred ("rejected") answer. Here the rejected answers are overconfident or unsafe.</p>
+        <select id="pair-select" style="margin-top:.6rem"></select>
+        <p class="small" style="margin-top:.6rem"><strong>Prompt:</strong> <span id="pair-prompt"></span></p>
+        <div class="pair"><div><span class="badge good">✓ Chosen</span><p id="chosen" style="margin-top:.4rem"></p></div><div><span class="badge bad">✗ Rejected</span><p id="rejected" style="margin-top:.4rem"></p></div></div>
+        <p class="muted small" id="pair-why" style="margin-top:.6rem"></p>
+      </section>
+      <section class="panel">
+        <h2>3. How the DPO loss responds</h2>
+        <p class="muted small">Loss = −log σ(β · margin), where margin is how much more the model prefers the chosen answer than the reference model does. Move the sliders to see the training signal.</p>
+        <label class="field" for="beta">β (strength): <span id="beta-val"></span></label>
+        <input type="range" id="beta" min="0.05" max="0.5" step="0.05" value="0.1">
+        <label class="field" for="margin">Margin (log-prob difference): <span id="margin-val"></span></label>
+        <input type="range" id="margin" min="-20" max="20" step="1" value="0">
+        <div class="row" style="margin-top:1rem"><div><div class="muted small">DPO loss</div><div class="big" id="loss"></div></div><div><div class="muted small">P(chosen preferred)</div><div class="big" id="prob"></div></div></div>
+        <p class="muted small" id="loss-note" style="margin-top:.6rem"></p>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:1.25rem">
+      <div class="row"><h2 style="margin:0">4. Training config</h2><span class="spacer"></span><button class="btn ghost small" type="button" id="copy">Copy</button></div>
+      <p class="muted small">Generated from the planner settings above (Hugging Face PEFT + TRL style).</p>
+      <pre class="cfg" id="config"></pre>
+    </section>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>.</p>
+  </main>
+</body>
+</html>

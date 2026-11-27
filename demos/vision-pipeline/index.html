@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vision Model Fine-Tuning Pipeline · Live demo</title>
+  <meta name="description" content="Live demo: label-noise detection, training and inference for a small image classifier, all in the browser.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <style>
+    :root { --s1: #257de0; --s2: #f47230; --grid: #e7e7e7; --axis: #c2c2c2; }
+    :root[data-theme="dark"] { --s1: #338ced; --s2: #e76624; --grid: #303030; --axis: #474747; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --s1: #338ced; --s2: #e76624; --grid: #303030; --axis: #474747; } }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: .5rem; margin-top: .75rem; }
+    .thumb { text-align: center; font-size: .7rem; color: var(--muted); }
+    .thumb canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border-radius: 6px; border: 2px solid transparent; background: #000; display: block; }
+    .thumb.flagged canvas { border-color: var(--warn); }
+    .thumb.noisy .lbl { color: var(--bad); }
+    .swatch { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .4rem; vertical-align: -.05rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .86rem; color: var(--muted); }
+    .chart-wrap { position: relative; margin-top: .5rem; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart-wrap text { fill: var(--muted); font-size: 11px; }
+    .tooltip { position: absolute; pointer-events: none; padding: .4rem .55rem; border-radius: 8px; background: var(--text); color: var(--bg); font-size: .78rem; white-space: nowrap; transform: translate(-50%, -115%); }
+    #pad { width: 100%; max-width: 240px; aspect-ratio: 1; background: #000; border-radius: 10px; touch-action: none; cursor: crosshair; display: block; }
+    .prob { display: grid; grid-template-columns: 5.5rem 1fr 3rem; gap: .5rem; align-items: center; font-size: .88rem; margin-top: .4rem; }
+  </style>
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind">Live demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>Vision Model Fine-Tuning Pipeline</h1>
+    <p class="lede">The full pipeline in miniature, running in your browser: generate a labelled image dataset, catch mislabelled examples automatically, train a small neural network, compare training on raw versus cleaned data, then test it on shapes you draw.</p>
+    <p class="note">Rebuilt as a small in-browser version. The original was client work under NDA (a larger PyTorch pipeline); this demo shows the same steps on synthetic data.</p>
+    <div class="stack"><span>Neural network from scratch</span><span>k-NN label-noise detection</span><span>Data quality control</span><span>JavaScript</span><span>Canvas</span></div>
+
+    <section class="panel" style="margin-top:2rem">
+      <div class="row"><h2 style="margin:0">1. Dataset &amp; quality control</h2><span class="spacer"></span><button class="btn ghost small" type="button" id="regen">New dataset</button><button class="btn small" type="button" id="qc">Find mislabelled images</button></div>
+      <p class="muted small" style="margin-top:.5rem" id="dataset-info"></p>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="status" id="qc-status"></p>
+    </section>
+
+    <div class="grid two">
+      <section class="panel">
+        <div class="row"><h2 style="margin:0">2. Training</h2><span class="spacer"></span><button class="btn small" type="button" id="train">Train both models</button></div>
+        <p class="muted small" style="margin-top:.5rem">A two-layer network (256 → 32 → 3) trained twice: once on the raw labels, once after removing the flagged images. Accuracy is measured on a separate, correctly labelled test set.</p>
+        <div class="legend" style="margin-top:.75rem"><span><span class="swatch" style="background:var(--s1)"></span>Cleaned data</span><span><span class="swatch" style="background:var(--s2)"></span>Raw labels</span></div>
+        <h3>Test accuracy by epoch</h3>
+        <div class="chart-wrap" id="acc-chart"></div>
+        <h3>Training loss by epoch</h3>
+        <div class="chart-wrap" id="loss-chart"></div>
+        <p class="status" id="train-status"></p>
+      </section>
+
+      <section class="panel">
+        <h2>3. Try the model</h2>
+        <p class="muted small">Draw a circle, square or triangle outline. The cleaned model predicts when you lift the pen.</p>
+        <div class="row" style="margin-top:.75rem;align-items:flex-start">
+          <canvas id="pad" width="240" height="240" aria-label="Drawing pad"></canvas>
+          <div style="flex:1;min-width:12rem" id="probs"><p class="muted small">Train the models first, then draw.</p></div>
+        </div>
+        <div class="row" style="margin-top:.75rem"><button class="btn ghost small" type="button" id="clear-pad">Clear</button></div>
+      </section>
+    </div>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>. Everything runs locally in your browser.</p>
+  </main>
+</body>
+</html>

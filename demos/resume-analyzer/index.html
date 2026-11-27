@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Resume Analyzer & Document Q&A · Live demo</title>
+  <meta name="description" content="Live demo: score a résumé against a job description and ask questions about it.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind">Live demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>AI Resume Analyzer &amp; Document Q&amp;A</h1>
+    <p class="lede">Paste a résumé and a job description to get a fit score, what matches, what's missing and specific improvements. Then ask questions about the résumé and get answers that cite the lines they came from.</p>
+    <p class="note">Rebuilt with sample data. The original was client work under NDA, so this demo shows the approach rather than the client's system.</p>
+    <div class="stack"><span>Claude API</span><span>Structured outputs</span><span>BM25 retrieval</span><span>RAG with citations</span><span>JavaScript</span></div>
+
+    <div class="grid two">
+      <section class="panel">
+        <h2>1. Inputs</h2>
+        <div class="row"><button class="btn ghost small" type="button" id="use-sample">Load sample résumé &amp; job</button><button class="btn ghost small" type="button" id="clear">Clear</button></div>
+        <label class="field" for="resume">Résumé</label>
+        <textarea id="resume" placeholder="Paste a résumé…"></textarea>
+        <label class="field" for="job">Job description</label>
+        <textarea id="job" placeholder="Paste a job description…"></textarea>
+        <div class="row" style="margin-top:1rem"><button class="btn" type="button" id="score">Score the fit</button></div>
+        <p class="status" id="score-status"></p>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <h2>2. Fit report</h2>
+        <div id="report"><p class="muted small">Run a score to see the report here.</p></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:1.25rem">
+      <h2>3. Ask the résumé</h2>
+      <p class="muted small">The résumé is split into passages, the most relevant ones are found with BM25 keyword search, and the answer is written from those passages only, with citations.</p>
+      <div class="row" style="margin-top:.75rem">
+        <input type="text" id="question" placeholder="e.g. What experience does the candidate have with Kubernetes?" style="flex:1;margin:0">
+        <button class="btn" type="button" id="ask">Ask</button>
+      </div>
+      <div class="row" id="question-chips" style="margin-top:.6rem"></div>
+      <p class="status" id="ask-status"></p>
+      <div id="answer"></div>
+    </section>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>. Nothing you paste is stored.</p>
+  </main>
+</body>
+</html>

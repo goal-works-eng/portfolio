@@ -176,7 +176,8 @@
     for (const h of arr(p.highlights)) text += "\n• " + h;
     if (arr(p.tech).length) text += "\n\nStack: " + list(p.tech) + ".";
     return reply(data, "projects", text, [
-      { label: "View live", href: p.url },
+      { label: p.caseStudy ? "Concept demo" : "Live demo", href: p.demo },
+      { label: "View live site", href: p.url },
       { label: "Source code", href: p.repo },
       { label: "All projects", href: "#projects" },
     ]);

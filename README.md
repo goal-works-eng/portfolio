@@ -8,6 +8,8 @@ A static portfolio site with an AI chat assistant, plus a printable résumé, al
 | `index.html`, `css/styles.css`, `js/app.js` | The site. |
 | `js/hero3d.js` | 3D network sphere behind the hero and the headline tilt (plain canvas, no library). |
 | `js/chat-engine.js` | Offline chat answers (used when the AI endpoint isn't available). |
+| `demos/` | Live demos for every project (one folder each, plus shared `demo.css` / `demo.js`). Client projects were under NDA, so their demos are rebuilt with sample data. |
+| `netlify/functions/demo.mjs` | AI backend for the demos (`/api/demo`): résumé scoring, LLM judge, RAG answers. Uses the same API key; demos fall back to offline modes without it. |
 | `netlify/functions/chat.mjs` | AI chat endpoint (`/api/chat`), calls Claude with `js/data.js` as its only source of facts. |
 | `resume.html`, `css/resume.css`, `js/resume.js` | Printable résumé. |
 | `assets/Kazuki_Nagayama_Resume.pdf` | The résumé PDF the site links to. Rebuild it with `npm run resume`. |

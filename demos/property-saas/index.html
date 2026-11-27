@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Tenant Property Management SaaS · Live demo</title>
+  <meta name="description" content="Live demo: tenant isolation, role-based access control, search, filtering and pagination for a property-management SaaS.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <style>
+    .filters { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+    .filters label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+    .pager { display: flex; gap: .4rem; align-items: center; margin-top: .75rem; flex-wrap: wrap; }
+    .perm td:not(:first-child), .perm th:not(:first-child) { text-align: center; }
+    td input.inline { width: 7rem; margin: 0; padding: .25rem .4rem; }
+    td select.inline { width: auto; margin: 0; padding: .25rem .4rem; }
+  </style>
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind">Live demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>Multi-Tenant Property Management SaaS</h1>
+    <p class="lede">One platform, many agencies. Switch the signed-in agency and role to see tenant isolation and role-based access control at work, then search, filter and page through listings the way the REST API serves them.</p>
+    <p class="note">Rebuilt with fictional agencies and listings. The original was client work under NDA; this demo runs the same rules in your browser instead of a Node.js/PostgreSQL backend.</p>
+    <div class="stack"><span>JavaScript</span><span>REST API design</span><span>Tenant isolation</span><span>RBAC</span><span>Pagination &amp; caching</span></div>
+
+    <section class="panel" style="margin-top:2rem">
+      <div class="row">
+        <label class="small" for="tenant"><strong>Signed in to agency</strong></label>
+        <select id="tenant" style="width:auto;margin:0"></select>
+        <label class="small" for="role"><strong>as</strong></label>
+        <select id="role" style="width:auto;margin:0"></select>
+        <span class="spacer"></span>
+        <span class="small muted" id="who"></span>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:1.25rem">
+      <h2>Listings</h2>
+      <div class="filters">
+        <div><label for="q">Search</label><input type="search" id="q" placeholder="Title or area"></div>
+        <div><label for="city">City</label><select id="city"></select></div>
+        <div><label for="beds">Bedrooms</label><select id="beds"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option value="4">4+</option></select></div>
+        <div><label for="max">Max price (¥/month)</label><input type="number" id="max" step="10000" min="0" placeholder="Any"></div>
+        <div><label for="status">Status</label><select id="status"><option value="">Any</option><option>Available</option><option>Reserved</option><option>Leased</option></select></div>
+        <div><label for="sort">Sort</label><select id="sort"><option value="price">Price ↑</option><option value="-price">Price ↓</option><option value="-updated">Recently updated</option></select></div>
+      </div>
+      <div class="table-wrap" style="margin-top:1rem"><table id="listings"></table></div>
+      <div class="pager" id="pager"></div>
+      <p class="status" id="edit-status"></p>
+    </section>
+
+    <div class="grid two">
+      <section class="panel">
+        <h2>API request log</h2>
+        <p class="muted small">What the frontend would send, and the tenant filter the backend always adds. Repeated queries are served from cache (timings are simulated).</p>
+        <div class="log" id="log"></div>
+      </section>
+      <section class="panel">
+        <h2>Role permissions</h2>
+        <div class="table-wrap"><table class="perm" id="perm"></table></div>
+        <p class="muted small" style="margin-top:.75rem">Agents can only change listings assigned to them. Viewers can't edit anything. Owner contact details are visible to admins only.</p>
+      </section>
+    </div>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>. Nothing is saved; reload to reset.</p>
+  </main>
+</body>
+</html>
