@@ -7,6 +7,10 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta name="robots" content="noindex">
+  <script>
+    // Same saved theme as the rest of the site (screen only; print stays light).
+    try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <link rel="stylesheet" href="css/resume.css">
   <script defer src="js/data.js"></script>
   <script defer src="js/resume.js"></script>
@@ -14,7 +18,12 @@
 <body>
   <header class="toolbar">
     <a href="index.html">← Portfolio</a>
-    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+    <div class="actions">
+      <button class="theme" type="button" id="theme-toggle" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 1 0-16Z"/></svg>
+      </button>
+      <button type="button" onclick="window.print()">Print / Save as PDF</button>
+    </div>
   </header>
   <main class="page" id="resume"></main>
 </body>

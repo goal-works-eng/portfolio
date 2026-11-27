@@ -5,13 +5,32 @@
   --muted: #52525b;
   --rule: #d4d4d8;
   --accent: #1d4ed8;
+  --paper: #ffffff;
+  --desk: #e4e4e7;
+  --on-accent: #ffffff;
+}
+
+/* Dark theme on screen only; print and the PDF always use the light values above. */
+@media screen {
+  :root[data-theme="dark"] {
+    --ink: #fafafa; --muted: #a1a1aa; --rule: #3f3f46; --accent: #60a5fa;
+    --paper: #131316; --desk: #09090b; --on-accent: #09090b;
+    color-scheme: dark;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #fafafa; --muted: #a1a1aa; --rule: #3f3f46; --accent: #60a5fa;
+    --paper: #131316; --desk: #09090b; --on-accent: #09090b;
+    color-scheme: dark;
+  }
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #e4e4e7;
+  background: var(--desk);
   color: var(--ink);
   font: 400 9.6pt/1.42 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
   -webkit-print-color-adjust: exact;
@@ -26,17 +45,23 @@ a { color: inherit; text-decoration: none; }
   max-width: 210mm; margin: 1.5rem auto 0.75rem; font-size: 0.95rem;
 }
 .toolbar a { color: var(--accent); }
+.toolbar .actions { display: flex; gap: 0.5rem; align-items: center; }
+.toolbar .theme {
+  display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0;
+  border: 1px solid var(--rule); border-radius: 50%; background: transparent; color: var(--muted);
+}
+.toolbar .theme:hover { color: var(--ink); }
 .toolbar button {
   padding: 0.45rem 1rem; border: 0; border-radius: 6px;
-  background: var(--accent); color: #fff; font: inherit; cursor: pointer;
+  background: var(--accent); color: var(--on-accent); font: inherit; cursor: pointer;
 }
 
 .page {
   width: 210mm; min-height: 297mm; margin: 0 auto 2rem; padding: 13mm 15mm;
-  background: #fff; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.12);
+  background: var(--paper); box-shadow: 0 6px 30px rgba(0, 0, 0, 0.12);
 }
 
-header { padding-bottom: 3.2mm; border-bottom: 2px solid var(--accent); }
+.page > header { padding-bottom: 3.2mm; border-bottom: 2px solid var(--accent); }
 h1 { font-size: 22pt; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .title { margin-top: 0.6mm; color: var(--accent); font-size: 11pt; font-weight: 600; }
 .contacts { display: flex; flex-wrap: wrap; gap: 0.5mm 5mm; margin-top: 1.6mm; color: var(--muted); font-size: 8.6pt; }
