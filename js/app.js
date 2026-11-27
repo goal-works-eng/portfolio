@@ -351,7 +351,20 @@
     log.scrollTop = Math.min(start, log.scrollHeight);
   }
 
+  // On phones the chat covers the screen, so it behaves as a modal dialog:
+  // everything behind it is made inert (no Tab, no screen-reader access).
+  // On wider screens it floats beside the page, which stays usable.
+  const fullScreenChat = window.matchMedia("(max-width: 640px)");
+  function setModal(on) {
+    panel.setAttribute("aria-modal", String(on));
+    for (const node of [$(".skip-link"), $(".site-header"), $("#main"), $(".site-footer"), launcher]) {
+      if (node) node.inert = on;
+    }
+  }
+  fullScreenChat.addEventListener("change", () => { if (!panel.hidden) setModal(fullScreenChat.matches); });
+
   function openChat() {
+    setModal(fullScreenChat.matches);
     panel.hidden = false;
     launcher.hidden = true;
     launcher.setAttribute("aria-expanded", "true");
@@ -363,6 +376,7 @@
   }
 
   function closeChat() {
+    setModal(false);
     panel.hidden = true;
     launcher.hidden = false;
     launcher.setAttribute("aria-expanded", "false");
