@@ -105,6 +105,51 @@ function sanitize(raw) {
 
 let client;
 
+/* ---------- streaming ---------- */
+
+// Streams the reply as newline-delimited JSON:
+//   {"t":"d","v":"text chunk"} … then {"t":"end"}  (or {"t":"error"} if the stream breaks)
+// The first event is awaited before responding, so HTTP-level failures (bad key,
+// rate limit) still surface as normal error responses via the caller's catch.
+async function streamReply(params) {
+  const stream = client.beta.messages.stream(params);
+  const events = stream[Symbol.asyncIterator]();
+  const first = await events.next();
+  const encoder = new TextEncoder();
+
+  const body = new ReadableStream({
+    async start(controller) {
+      const send = (obj) => controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+      let sentText = false;
+      const handle = (event) => {
+        if (event.type === "content_block_delta" && event.delta.type === "text_delta" && event.delta.text) {
+          sentText = true;
+          send({ t: "d", v: event.delta.text });
+        }
+      };
+      try {
+        if (!first.done) handle(first.value);
+        for (let r = await events.next(); !r.done; r = await events.next()) handle(r.value);
+        const final = await stream.finalMessage();
+        if (final.stop_reason === "refusal" && !sentText) send({ t: "d", v: REFUSAL_TEXT });
+        send({ t: "end" });
+      } catch (error) {
+        console.error("chat: stream interrupted:", error && error.message);
+        send({ t: "error" });
+      } finally {
+        controller.close();
+      }
+    },
+    cancel() {
+      stream.abort(); // the visitor left; stop generating
+    },
+  });
+
+  return new Response(body, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
 /* ---------- handler ---------- */
 
 export default async (req, context) => {
@@ -125,16 +170,20 @@ export default async (req, context) => {
 
   client ||= new Anthropic();
 
+  const params = {
+    model: MODEL,
+    max_tokens: 4000,
+    output_config: { effort: "low" }, // short conversational answers
+    system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+    messages,
+    // On a safety decline, retry server-side on a fallback model instead of failing.
+    ...(FALLBACK_MODELS.has(MODEL) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {}),
+  };
+
   try {
-    const response = await client.beta.messages.create({
-      model: MODEL,
-      max_tokens: 4000,
-      output_config: { effort: "low" }, // short conversational answers
-      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-      messages,
-      // On a safety decline, retry server-side on a fallback model instead of failing.
-      ...(FALLBACK_MODELS.has(MODEL) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {}),
-    });
+    if (body.stream === true) return await streamReply(params);
+
+    const response = await client.beta.messages.create(params);
 
     if (response.stop_reason === "refusal") {
       return json({ text: REFUSAL_TEXT });

@@ -341,7 +341,38 @@
     launcher.focus();
   }
 
-  async function askAI() {
+  // Reads the streamed reply (one JSON object per line) and reports progress.
+  async function readStream(response, onPartial) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "", text = "", ended = false, broken = false;
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let newline;
+        while ((newline = buffer.indexOf("\n")) >= 0) {
+          const line = buffer.slice(0, newline).trim();
+          buffer = buffer.slice(newline + 1);
+          if (!line) continue;
+          let msg;
+          try { msg = JSON.parse(line); } catch (e) { continue; }
+          if (msg.t === "d" && typeof msg.v === "string") { text += msg.v; if (onPartial) onPartial(text); }
+          else if (msg.t === "end") ended = true;
+          else if (msg.t === "error") broken = true;
+        }
+      }
+    } catch (error) {
+      broken = true; // network dropped mid-reply
+    }
+    text = text.trim();
+    if (!text) throw new Error(broken ? "Stream interrupted" : "Empty reply");
+    if (broken || !ended) text += "\n\n(The reply was cut off. Please ask again.)";
+    return text;
+  }
+
+  async function askAI(onPartial) {
     // Send the most recent turns, starting with a visitor message.
     let turns = history.slice(-11);
     while (turns.length && turns[0].role !== "user") turns = turns.slice(1);
@@ -349,8 +380,8 @@
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: turns }),
-      signal: AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined,
+      body: JSON.stringify({ messages: turns, stream: true }),
+      signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined,
     });
     // Not deployed (static hosting / local preview) or no API key: stop trying.
     if ([404, 405, 501, 503].includes(response.status)) {
@@ -358,9 +389,16 @@
       setModeLabel();
     }
     if (!response.ok) throw new Error("Chat endpoint returned " + response.status);
-    const body = await response.json();
-    if (!body || typeof body.text !== "string" || !body.text.trim()) throw new Error("Empty reply");
-    return { text: body.text.trim(), links: [], suggestions: bot.followUps(data, null) };
+
+    let text;
+    if ((response.headers.get("Content-Type") || "").includes("ndjson") && response.body) {
+      text = await readStream(response, onPartial);
+    } else {
+      const body = await response.json(); // non-streaming server
+      if (!body || typeof body.text !== "string" || !body.text.trim()) throw new Error("Empty reply");
+      text = body.text.trim();
+    }
+    return { text, links: [], suggestions: bot.followUps(data, null) };
   }
 
   async function ask(question) {
@@ -375,14 +413,28 @@
     log.append(typing);
     scrollToEnd();
 
+    // While a streamed reply arrives, the typing dots turn into a growing bubble.
+    // aria-busy keeps screen readers from announcing every fragment.
+    let live = null;
+    const onPartial = (soFar) => {
+      if (!live) {
+        live = el("div", { class: "msg bot" });
+        typing.replaceWith(live);
+        log.setAttribute("aria-busy", "true");
+      }
+      live.replaceChildren(richText(soFar));
+      scrollToEnd();
+    };
+
     let reply = null;
     if (aiAvailable) {
       try {
-        reply = await askAI();
+        reply = await askAI(onPartial);
       } catch (error) {
         console.warn("AI chat unavailable, using offline answers:", error.message);
       }
     }
+    log.removeAttribute("aria-busy");
     if (!reply) {
       reply = bot.answer(text, data);
       // A short pause reads better than an instant scripted reply.
@@ -391,7 +443,7 @@
     }
 
     history.push({ role: "assistant", content: reply.text });
-    addBotMessage(reply, typing);
+    addBotMessage(reply, live || typing);
     busy = false;
   }
 
