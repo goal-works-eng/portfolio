@@ -11,6 +11,7 @@
     name: "Kazuki Nagayama",
     role: "Senior AI/ML & Full-Stack Engineer",
     headline: "I build AI products, and I make sure the models behind them hold up.",
+    headlineHighlights: ["AI products", "hold up"], // shown as 3D words in the headline
     tagline:
       "Ten years of shipping production software: Python model pipelines, fine-tuned language and vision models, RAG workflows and FastAPI services behind React and Next.js. These days I also evaluate model output and AI-generated code for correctness, safety and instruction adherence.",
     location: "Tottori, Japan",
