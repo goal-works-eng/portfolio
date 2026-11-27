@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /netlify/
+Disallow: /scripts/
+Disallow: /tests/
+Disallow: /node_modules/
+
+Sitemap: https://goal-works.netlify.app/sitemap.xml
