@@ -414,9 +414,21 @@ h1 {
 
 /* ---------- small screens, motion ---------- */
 
+.menu-btn { display: none; }
+
 @media (max-width: 640px) {
-  .site-nav { display: none; }
-  .site-header { justify-content: space-between; }
+  /* Phones: the section links collapse into a menu button. */
+  .menu-btn { display: grid; margin-left: auto; }
+  .site-header { gap: 0.6rem; }
+  .site-nav {
+    display: none;
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; gap: 0; margin: 0; padding: 0.5rem 1.25rem 1rem;
+    background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .site-header.nav-open .site-nav { display: flex; }
+  .site-nav a { padding: 0.75rem 0; font-size: 1.02rem; border-bottom: 1px solid var(--line); }
+  .site-nav a:last-child { border-bottom: 0; }
   section { padding: 3rem 0; }
   .hero { padding: 3.5rem 0 3rem; }
   /* Full screen on phones, but stop above the badge so it can't cover the input. */
