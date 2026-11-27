@@ -431,6 +431,18 @@
       if (event.key === "Escape" && !panel.hidden) closeChat();
     });
 
+    // Phone menu: toggle open/closed; close after picking a section or pressing Escape.
+    const header = $(".site-header");
+    const menuButton = $("#menu-toggle");
+    const setMenu = (open) => {
+      header.classList.toggle("nav-open", open);
+      menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+    menuButton.addEventListener("click", () => setMenu(!header.classList.contains("nav-open")));
+    $("#site-nav").addEventListener("click", (event) => { if (event.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") setMenu(false); });
+
     $("#theme-toggle").addEventListener("click", () => {
       const root = document.documentElement;
       const isDark = root.dataset.theme
