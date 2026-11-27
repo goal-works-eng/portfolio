@@ -136,7 +136,12 @@ h3 { font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 
 /* ---------- hero ---------- */
 
-.hero { position: relative; isolation: isolate; padding: 6rem 0 5rem; border-top: 0; }
+/* The hero fills at least the first screen, so the sections below start off-screen
+   and can't visibly shift while the page renders. */
+.hero { position: relative; isolation: isolate; padding: 6rem 0 5rem; border-top: 0; min-height: calc(100vh - 4.2rem); min-height: calc(100svh - 4.2rem); }
+/* Hero text is filled in by app.js; keep it invisible until then so it appears
+   in one go instead of pushing the form and buttons down (see index.html). */
+.js-pending .hero > :not(canvas) { visibility: hidden; }
 
 /* Full-width 3D canvas behind the hero content (see js/hero3d.js). */
 .hero-canvas {

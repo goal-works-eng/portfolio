@@ -454,6 +454,7 @@
   }
 
   renderPage();
+  document.documentElement.classList.remove("js-pending"); // reveal the hero in one go
   setModeLabel();
   wireEvents();
 

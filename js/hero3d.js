@@ -58,16 +58,20 @@
     if (value) accent = value;
   }
 
+  // Called by the ResizeObserver, i.e. after layout, so reading sizes here
+  // doesn't force an extra synchronous layout.
+  let builtCount = 0;
   function resize() {
-    const rect = hero.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = canvas.clientWidth || window.innerWidth;
-    height = rect.height;
+    height = hero.offsetHeight;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    build(width < 700 ? 140 : 240);
+    // Rebuilding the sphere is the expensive part; only redo it when the point count changes.
+    const count = width < 700 ? 140 : 240;
+    if (count !== builtCount) { build(count); builtCount = count; }
     readAccent();
     draw();
   }
@@ -128,12 +132,20 @@
 
   /* ---------- animation ---------- */
 
-  function tick() {
+  // The rotation starts once the page has loaded (see the end of this file),
+  // so it doesn't compete with first paint, and runs at about 30 fps.
+  let ready = false;
+  let lastFrame = 0;
+  const FRAME_MS = 1000 / 30;
+
+  function tick(now) {
     frame = 0;
     if (!inView || document.hidden || reducedMotion.matches) return;
-    spin += 0.0022;
-    tiltX += (targetX - tiltX) * 0.06;
-    tiltY += (targetY - tiltY) * 0.06;
+    if (now - lastFrame < FRAME_MS) { frame = requestAnimationFrame(tick); return; }
+    lastFrame = now;
+    spin += 0.0044; // same visual speed as before at half the frame rate
+    tiltX += (targetX - tiltX) * 0.12;
+    tiltY += (targetY - tiltY) * 0.12;
     if (headline) {
       headline.style.setProperty("--tilt-x", (-tiltX * 18).toFixed(2) + "deg");
       headline.style.setProperty("--tilt-y", (tiltY * 22).toFixed(2) + "deg");
@@ -143,7 +155,7 @@
   }
 
   function start() {
-    if (!frame && inView && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
+    if (ready && !frame && inView && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
   }
 
   /* ---------- events ---------- */
@@ -170,9 +182,13 @@
     .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readAccent(); draw(); });
 
+  // The ResizeObserver's first callback draws the initial (still) frame.
   if (window.ResizeObserver) new ResizeObserver(resize).observe(hero);
-  else window.addEventListener("resize", resize);
+  else { window.addEventListener("resize", resize); requestAnimationFrame(resize); }
 
-  resize();
-  start();
+  // Start rotating once the page has loaded and the browser is idle.
+  const begin = () => { ready = true; start(); };
+  const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(begin, { timeout: 2000 }) : setTimeout(begin, 600));
+  if (document.readyState === "complete") whenIdle();
+  else window.addEventListener("load", whenIdle, { once: true });
 })();
