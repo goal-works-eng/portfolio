@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Code Generation Safety Evaluator · Concept demo</title>
-  <meta name="description" content="Concept demo: static safety checks, rubric scoring and sandboxed execution for AI-generated code.">
+  <title>Code Generation Safety Evaluator · Kazuki Nagayama</title>
+  <meta name="description" content="Kazuki Nagayama's concept project: static safety checks, rubric scoring and sandboxed execution for AI-generated code.">
   <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="stylesheet" href="../demo.css">
   <style>
@@ -20,14 +20,14 @@
 <body>
   <header class="demo-bar">
     <a class="back" href="../../index.html#projects">← Back to portfolio</a>
-    <span class="kind concept">Concept demo</span>
+    <span class="kind concept">Concept project</span>
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
   </header>
 
   <main class="demo">
     <h1>Code Generation Safety Evaluator</h1>
     <p class="lede">Paste AI-generated Python or JavaScript, or load a sample. The evaluator flags security, reliability and privacy problems line by line, scores the code against a rubric, and can run JavaScript in a time-limited sandbox to catch hangs.</p>
-    <p class="note concept">A working version of a design case study. The production design adds AST-level analysis and container sandboxes; this demo uses pattern rules and a Web Worker so it runs in your browser.</p>
+    <p class="note concept">My working version of a design case study. The production design adds AST-level analysis and container sandboxes; this version uses pattern rules and a Web Worker so it runs in your browser.</p>
     <div class="stack"><span>Static analysis</span><span>Rubric scoring</span><span>Web Worker sandbox</span><span>Secret detection</span></div>
 
     <div class="grid two">
