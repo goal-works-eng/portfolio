@@ -533,7 +533,32 @@
     });
   }
 
+  // schema.org Person description for search engines, generated from data.js
+  // so it always matches what the page shows.
+  function addStructuredData() {
+    const [locality, country] = String(data.location || "").split(",").map((s) => s.trim());
+    const person = {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: data.name,
+      jobTitle: data.role,
+      description: data.summary,
+      url: data.website || window.location.origin + "/",
+      image: new URL("assets/og-image.png", window.location.href).href,
+      address: locality ? { "@type": "PostalAddress", addressLocality: locality, addressCountry: country || undefined } : undefined,
+      knowsAbout: arr(data.skills).flatMap((g) => arr(g.items)).slice(0, 30),
+      knowsLanguage: arr(data.languages).length ? data.languages : undefined,
+      alumniOf: arr(data.education).map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
+      sameAs: arr(data.socials).map((s) => s.url),
+    };
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.textContent = JSON.stringify(person).replace(/</g, "\\u003c");
+    document.head.append(script);
+  }
+
   renderPage();
+  addStructuredData();
   document.documentElement.classList.remove("js-pending"); // reveal the hero in one go
   setModeLabel();
   wireEvents();
