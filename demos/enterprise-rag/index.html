@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enterprise RAG Knowledge Base · Concept demo</title>
+  <meta name="description" content="Concept demo: permission-aware hybrid retrieval (BM25 + vectors) with cited answers.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind concept">Concept demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>Enterprise RAG Knowledge Base</h1>
+    <p class="lede">Ask a question about a fictional company's internal docs. Results are filtered by what the signed-in employee is allowed to see, ranked by hybrid search (keyword + vector, merged with reciprocal-rank fusion), and answered with citations.</p>
+    <p class="note concept">A working version of a design case study, with fictional documents. In production the vector side would use a neural embedding model and a vector database; here, character-trigram vectors stand in so everything runs in your browser.</p>
+    <div class="stack"><span>Hybrid search</span><span>BM25</span><span>Vector similarity</span><span>Reciprocal-rank fusion</span><span>Permission filtering</span><span>Claude API</span></div>
+
+    <section class="panel" style="margin-top:2rem">
+      <div class="row">
+        <label class="small" for="user"><strong>Signed in as</strong></label>
+        <select id="user" style="width:auto;margin:0"></select>
+        <span class="small muted" id="access"></span>
+      </div>
+      <div class="row" style="margin-top:.9rem">
+        <input type="search" id="q" placeholder="Ask a question, e.g. How many vacation days do new employees get?" style="flex:1;margin:0">
+        <button class="btn" type="button" id="ask">Search &amp; answer</button>
+      </div>
+      <div class="row" id="examples" style="margin-top:.6rem"></div>
+      <p class="status" id="status"></p>
+    </section>
+
+    <div class="grid two">
+      <section class="panel" aria-live="polite">
+        <h2>Answer</h2>
+        <div id="answer"><p class="muted small">Ask a question to see a cited answer.</p></div>
+      </section>
+      <section class="panel">
+        <h2>Retrieval</h2>
+        <p class="muted small" id="filter-note">Only documents the signed-in user can access are searched.</p>
+        <div class="table-wrap" id="ranking" style="margin-top:.5rem"></div>
+      </section>
+    </div>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>.</p>
+  </main>
+</body>
+</html>

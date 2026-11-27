@@ -91,6 +91,7 @@
     projects: [
       {
         name: "AI Resume Analyzer & Document Q&A",
+        demo: "demos/resume-analyzer/", // live demo on this site
         aliases: ["resume analyzer", "document q&a", "document qa"],
         category: "ai-ml",
         role: "Full-stack & AI engineer",
@@ -107,6 +108,7 @@
       },
       {
         name: "LLM Evaluation Dashboard",
+        demo: "demos/eval-dashboard/", // live demo on this site
         aliases: ["evaluation dashboard", "eval dashboard"],
         category: "llm-eval",
         role: "AI training engineer",
@@ -123,6 +125,7 @@
       },
       {
         name: "Vision Model Fine-Tuning Pipeline",
+        demo: "demos/vision-pipeline/", // live demo on this site
         aliases: ["vision pipeline", "vision fine-tuning", "computer vision"],
         category: "ai-ml",
         role: "ML engineer",
@@ -155,6 +158,7 @@
       },
       {
         name: "Multi-Tenant Property Management SaaS",
+        demo: "demos/property-saas/", // live demo on this site
         aliases: ["property management", "property saas"],
         category: "full-stack",
         role: "Full-stack engineer",
@@ -170,6 +174,7 @@
       },
       {
         name: "Codeprove Platform",
+        demo: "demos/codeprove/", // live demo on this site
         aliases: ["codeprove"],
         category: "full-stack",
         role: "Full-stack engineer",
@@ -185,6 +190,7 @@
       },
       {
         name: "Secure Authentication System",
+        demo: "demos/auth-system/", // live demo on this site
         aliases: ["authentication system", "auth system"],
         category: "backend",
         role: "Backend / security engineer",
@@ -200,6 +206,7 @@
       },
       {
         name: "Blockchain Wallet Integration",
+        demo: "demos/wallet/", // live demo on this site
         aliases: ["wallet integration", "blockchain wallet", "web3"],
         category: "backend",
         role: "Software engineer",
@@ -215,6 +222,7 @@
       },
       {
         name: "Enterprise RAG Knowledge Base",
+        demo: "demos/enterprise-rag/", // live demo on this site
         aliases: ["knowledge base", "enterprise rag"],
         category: "ai-ml",
         role: "AI/ML engineer",
@@ -231,6 +239,7 @@
       },
       {
         name: "Clinical NLP Fine-Tuning (Llama 3)",
+        demo: "demos/clinical-nlp/", // live demo on this site
         aliases: ["clinical nlp", "medical nlp", "llama"],
         category: "ai-ml",
         role: "ML engineer",
@@ -247,6 +256,7 @@
       },
       {
         name: "Code Generation Safety Evaluator",
+        demo: "demos/code-safety/", // live demo on this site
         aliases: ["code safety", "safety evaluator"],
         category: "llm-eval",
         role: "LLM evaluation specialist",
@@ -263,6 +273,7 @@
       },
       {
         name: "LLM-as-a-Judge Arena",
+        demo: "demos/llm-judge/", // live demo on this site
         aliases: ["llm as a judge", "llm-as-a-judge", "judge arena"],
         category: "llm-eval",
         role: "AI engineer",
@@ -380,8 +391,12 @@
         answer: "Since 2025 I've worked as a contractor with my development team (about 15 engineers with software and AI backgrounds), mainly on **AI training platforms** such as Snorkel, Mercor and Handshake. I write prompts and edge cases that stress-test reasoning and tool use, score model answers and AI-generated code against rubrics for correctness, safety and instruction adherence, and document recurring failure patterns so data quality and grading consistency improve.",
       },
       {
+        keywords: ["demo", "demos", "live demo", "live site", "live sites", "try it", "nda", "can i see it"],
+        answer: "Every project has a **live demo** on this site; open any project card and click Live demo. My client work was under NDA, so those demos are rebuilt with sample data to show the approach. The four case studies have concept demos, and Pitch59 links to the real live site.",
+      },
+      {
         keywords: ["case study", "case studies", "conceptual", "real project", "real projects", "are real", "are they real", "actually built", "client work"],
-        answer: "Projects labelled **Case study** are design exercises: the Enterprise RAG Knowledge Base, Clinical NLP Fine-Tuning, the Code Generation Safety Evaluator and the LLM-as-a-Judge Arena. The others come from my product and client work.",
+        answer: "Projects labelled **Case study** are design exercises: the Enterprise RAG Knowledge Base, Clinical NLP Fine-Tuning, the Code Generation Safety Evaluator and the LLM-as-a-Judge Arena, each with a working concept demo. The others come from my client work, which was under NDA, so their demos are rebuilt with sample data.",
       },
       {
         keywords: ["rate", "rates", "price", "pricing", "cost", "budget", "salary", "charge", "hourly"],

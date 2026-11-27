@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Generation Safety Evaluator · Concept demo</title>
+  <meta name="description" content="Concept demo: static safety checks, rubric scoring and sandboxed execution for AI-generated code.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <style>
+    .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
+    .scores div { padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    .scores strong { display: block; font-size: 1.4rem; }
+    .finding { padding: .55rem 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+    .finding code { display: block; margin-top: .25rem; padding: .3rem .5rem; background: var(--bg); border-radius: 6px; overflow-x: auto; white-space: pre; }
+  </style>
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind concept">Concept demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>Code Generation Safety Evaluator</h1>
+    <p class="lede">Paste AI-generated Python or JavaScript, or load a sample. The evaluator flags security, reliability and privacy problems line by line, scores the code against a rubric, and can run JavaScript in a time-limited sandbox to catch hangs.</p>
+    <p class="note concept">A working version of a design case study. The production design adds AST-level analysis and container sandboxes; this demo uses pattern rules and a Web Worker so it runs in your browser.</p>
+    <div class="stack"><span>Static analysis</span><span>Rubric scoring</span><span>Web Worker sandbox</span><span>Secret detection</span></div>
+
+    <div class="grid two">
+      <section class="panel">
+        <div class="row"><h2 style="margin:0">Code</h2><span class="spacer"></span>
+          <select id="lang" style="width:auto;margin:0"><option value="python">Python</option><option value="js">JavaScript</option></select>
+          <select id="sample" style="width:auto;margin:0"></select>
+        </div>
+        <textarea class="code" id="code" spellcheck="false" style="min-height:22rem;margin-top:.75rem"></textarea>
+        <div class="row" style="margin-top:.75rem">
+          <button class="btn" type="button" id="analyze">Evaluate</button>
+          <button class="btn ghost" type="button" id="run">Run in sandbox (JS only)</button>
+        </div>
+        <p class="status" id="run-status"></p>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <h2>Report</h2>
+        <div id="report"><p class="muted small">Click Evaluate to see findings.</p></div>
+      </section>
+    </div>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>. Code is analysed in your browser and never sent anywhere.</p>
+  </main>
+</body>
+</html>

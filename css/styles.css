@@ -313,6 +313,15 @@ h1 {
 
 .link-row { display: flex; flex-wrap: wrap; gap: 0.6rem 1.1rem; align-items: center; }
 
+.demo-link {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.35rem 0.9rem; border-radius: 999px;
+  background: var(--accent); color: var(--accent-text);
+  font-weight: 650; font-size: 0.88rem; text-decoration: none;
+}
+.demo-link::after { content: "→"; }
+.demo-link:hover { filter: brightness(1.08); }
+
 .text-link {
   padding: 0; border: 0; background: none;
   color: var(--accent); font-weight: 600; font-size: 0.93rem;

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Authentication System · Live demo</title>
+  <meta name="description" content="Live demo: JWT access tokens, HttpOnly refresh cookies, refresh-token rotation and reuse detection.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <style>
+    .token { font-family: var(--mono); font-size: .76rem; overflow-wrap: anywhere; line-height: 1.5; }
+    .token .h { color: var(--bad); } .token .p { color: var(--accent); } .token .s { color: var(--good); }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    pre.json { margin: .4rem 0 0; padding: .6rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: .78rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind">Live demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>Secure Authentication System</h1>
+    <p class="lede">Short-lived JWT access tokens, a refresh token in an HttpOnly cookie, rotation on every refresh, and automatic revocation when a stolen refresh token is replayed. Sign in, let the token expire, refresh it, then try the attacks.</p>
+    <p class="note">Rebuilt as an in-browser demo. The original was client work under NDA (Python/Django with Redis); here the "server" runs in your browser so you can watch every step. Tokens are really signed and verified with HMAC-SHA256 through WebCrypto.</p>
+    <div class="stack"><span>JWT (HS256)</span><span>WebCrypto</span><span>PBKDF2 password hashing</span><span>Refresh-token rotation</span><span>Reuse detection</span></div>
+
+    <div class="grid two">
+      <section class="panel">
+        <h2>1. Sign in</h2>
+        <form id="login" class="row" autocomplete="off">
+          <div style="flex:1;min-width:8rem"><label class="field" for="user">Username</label><input type="text" id="user" value="demo"></div>
+          <div style="flex:1;min-width:8rem"><label class="field" for="pass">Password</label><input type="password" id="pass" value="demo1234"></div>
+          <button class="btn" type="submit" style="align-self:flex-end">Sign in</button>
+        </form>
+        <p class="muted small" style="margin-top:.5rem">Demo account: <code>demo</code> / <code>demo1234</code>. Try a wrong password too.</p>
+
+        <h2 style="margin-top:1.5rem">2. Use the session</h2>
+        <div class="actions">
+          <button class="btn ghost small" type="button" id="me">Call GET /api/me</button>
+          <button class="btn ghost small" type="button" id="ff">Fast-forward 61 s</button>
+          <button class="btn ghost small" type="button" id="refresh">POST /api/auth/refresh</button>
+          <button class="btn ghost small" type="button" id="logout">Sign out</button>
+        </div>
+        <h2 style="margin-top:1.5rem">3. Try an attack</h2>
+        <div class="actions">
+          <button class="btn ghost small" type="button" id="tamper">Edit token: make me admin</button>
+          <button class="btn ghost small" type="button" id="replay">Replay an old refresh token</button>
+        </div>
+        <p class="status" id="status"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Access token <span class="small muted" id="ttl"></span></h2>
+        <div class="token" id="token"><span class="muted">Not signed in.</span></div>
+        <div id="decoded"></div>
+        <h3>Browser cookie jar</h3>
+        <p class="muted small">The refresh token lives in an <code>HttpOnly; Secure; SameSite=Strict</code> cookie, so page scripts can't read it. It's shown here only for the demo.</p>
+        <pre class="json" id="cookies">(empty)</pre>
+        <h3>Server state</h3>
+        <pre class="json" id="server">(no sessions)</pre>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:1.25rem">
+      <h2>Request log</h2>
+      <div class="log" id="log">(no requests yet — sign in to start)</div>
+    </section>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>. Nothing leaves your browser.</p>
+  </main>
+</body>
+</html>

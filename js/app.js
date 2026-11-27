@@ -141,7 +141,8 @@
       ),
       arr(p.tech).length > 0 && el("ul", { class: "tags" }, p.tech.map((t) => el("li", { text: t }))),
       el("div", { class: "link-row" },
-        p.url && link("View live", p.url, "text-link"),
+        p.demo && link(p.caseStudy ? "Concept demo" : "Live demo", p.demo, "demo-link"),
+        p.url && link("View live site", p.url, "demo-link"),
         p.repo && link("Source code", p.repo, "text-link"),
         el("button", { class: "text-link", type: "button", "data-ask": "Tell me about " + p.name, text: "Ask about this" })
       )

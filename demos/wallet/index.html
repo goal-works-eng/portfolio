@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blockchain Wallet Integration · Live demo</title>
+  <meta name="description" content="Live demo: connect an Ethereum wallet, read balances and gas, estimate and send a testnet transfer.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <style>
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin-top: .75rem; }
+    .facts div { padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    .facts span { display: block; color: var(--muted); font-size: .78rem; }
+    .facts strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+  </style>
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind">Live demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>Blockchain Wallet Integration</h1>
+    <p class="lede">Connect a browser wallet such as MetaMask to read your address, network, balance and gas price, estimate a transfer's fee, and send it on the Sepolia test network. No wallet? Demo mode shows the same flow with a sample wallet.</p>
+    <p class="note">Rebuilt as a standalone demo. The original was client work under NDA. Sending is limited to the Sepolia testnet, uses test ETH with no real value, and every transaction needs your approval in the wallet.</p>
+    <div class="stack"><span>JavaScript</span><span>EIP-1193 wallet API</span><span>Ethereum JSON-RPC</span><span>BigInt wei math</span></div>
+
+    <section class="panel" style="margin-top:2rem">
+      <div class="row">
+        <h2 style="margin:0">Wallet</h2><span class="spacer"></span>
+        <span class="badge info" id="mode"></span>
+        <button class="btn small" type="button" id="connect">Connect wallet</button>
+        <button class="btn ghost small" type="button" id="sepolia" hidden>Switch to Sepolia</button>
+      </div>
+      <div class="facts" id="facts"></div>
+      <p class="status" id="wallet-status"></p>
+    </section>
+
+    <div class="grid two">
+      <section class="panel">
+        <h2>Send test ETH</h2>
+        <label class="field" for="to">Recipient address</label>
+        <input type="text" id="to" placeholder="0x…" spellcheck="false">
+        <label class="field" for="amount">Amount (ETH)</label>
+        <input type="text" id="amount" value="0.001" inputmode="decimal">
+        <div class="row" style="margin-top:1rem">
+          <button class="btn ghost" type="button" id="estimate">Estimate fee</button>
+          <button class="btn" type="button" id="send" disabled>Send on Sepolia</button>
+        </div>
+        <p class="status" id="tx-status"></p>
+      </section>
+      <section class="panel">
+        <h2>Activity this session</h2>
+        <div class="table-wrap"><table id="activity"><tbody><tr><td class="muted">No transactions yet.</td></tr></tbody></table></div>
+      </section>
+    </div>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>.</p>
+  </main>
+</body>
+</html>

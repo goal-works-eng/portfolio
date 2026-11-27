@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codeprove Platform · Live demo</title>
+  <meta name="description" content="Live demo: coding exercises with sandboxed test runs and a learning-progress dashboard.">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../demo.css">
+  <style>
+    .exercise-list { display: grid; gap: .5rem; }
+    .exercise-list button { text-align: left; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); display: flex; gap: .5rem; align-items: center; }
+    .exercise-list button[aria-current="true"] { border-color: var(--accent); }
+    .tests li { list-style: none; padding: .3rem 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+    .tests { padding: 0; margin: .5rem 0 0; }
+    .kpis { display: grid; gap: .4rem; }
+    .kpis div { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    .kpis strong { font-size: 1.15rem; order: 2; }
+  </style>
+  <script defer src="../demo.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="demo-bar">
+    <a class="back" href="../../index.html#projects">← Back to portfolio</a>
+    <span class="kind">Live demo</span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="demo">
+    <h1>Codeprove Platform</h1>
+    <p class="lede">Solve short coding exercises and submit them. Each submission runs against hidden tests in an isolated Web Worker with a time limit, so even an infinite loop can't freeze the page. Your progress dashboard updates as you go.</p>
+    <p class="note">Rebuilt with sample exercises. The original was client work under NDA, with a Node.js/PostgreSQL backend; here, submissions run and progress is stored in your browser.</p>
+    <div class="stack"><span>JavaScript</span><span>Web Worker sandbox</span><span>Automated tests</span><span>Progress tracking</span></div>
+
+    <div class="grid" style="grid-template-columns:minmax(0,15rem) minmax(0,1fr);align-items:start" id="layout">
+      <aside class="panel">
+        <h2>Exercises</h2>
+        <div class="exercise-list" id="exercises"></div>
+        <h3>Your progress</h3>
+        <div class="kpis" id="kpis"></div>
+        <div style="margin-top:.75rem"><div class="meter"><span id="progress-bar" style="width:0%"></span></div></div>
+        <button class="btn ghost small" type="button" id="reset" style="margin-top:.9rem">Reset progress</button>
+      </aside>
+
+      <section class="panel">
+        <h2 id="title"></h2>
+        <p class="muted" id="prompt"></p>
+        <label class="field" for="code">Your solution (JavaScript)</label>
+        <textarea class="code" id="code" spellcheck="false"></textarea>
+        <div class="row" style="margin-top:.75rem">
+          <button class="btn" type="button" id="submit">Run tests &amp; submit</button>
+          <button class="btn ghost small" type="button" id="loop">Try an infinite loop</button>
+          <span class="spacer"></span>
+          <span class="small muted" id="attempts"></span>
+        </div>
+        <p class="status" id="run-status"></p>
+        <ul class="tests" id="tests"></ul>
+      </section>
+    </div>
+
+    <p class="demo-footer">Part of <a href="../../index.html">Kazuki Nagayama's portfolio</a>. Code runs only in your browser.</p>
+  </main>
+</body>
+</html>
