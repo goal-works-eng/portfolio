@@ -1,9 +1,10 @@
 {
   "name": "kazuki-nagayama-portfolio",
   "private": true,
-  "description": "Portfolio site with an AI chat assistant (static site + one Netlify Function).",
+  "description": "Portfolio site with an AI chat assistant and live project samples (static site + Netlify Functions).",
   "scripts": {
-    "resume": "node scripts/build-resume.mjs"
+    "resume": "node scripts/build-resume.mjs",
+    "test": "node tests/chat-engine.test.js && node tests/chat-function.test.mjs && node tests/demo-function.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0"

@@ -18,6 +18,10 @@ A static portfolio site with an AI chat assistant, plus a printable résumé, al
 
 Open `index.html` in a browser. The chat uses the offline answers here, because the AI function only runs on Netlify (or with `netlify dev`).
 
+## Tests
+
+`npm test` runs the chat-answer checks and both Netlify Functions against a local mock of the Claude API (no API key needed). GitHub Actions runs the same on every push and pull request (`.github/workflows/test.yml`).
+
 ## Deploy to Netlify
 
 1. Push this folder to a Git repository and import it in Netlify (or run `netlify deploy --prod` with the Netlify CLI). `netlify.toml` already sets the publish folder and the functions folder; there is no build step.
