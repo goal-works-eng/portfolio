@@ -47,7 +47,7 @@
       },
       {
         title: "LLM evaluation & AI training",
-        text: "Prompts, edge cases and rubric-based review of model output and AI-generated code, delivered with my team of about 15 engineers on leading AI training platforms.",
+        text: "Prompts, edge cases and rubric-based review of model output and AI-generated code, delivered with my development team on leading AI training platforms.",
       },
       {
         title: "Full-stack products",
@@ -238,9 +238,9 @@
         description:
           "Fine-tuning Llama-3-8B on a curated medical QA dataset with QLoRA, then applying Direct Preference Optimization (DPO) to align outputs with clinical safety guidelines.",
         highlights: [
-          "Prepared and cleaned a 50k+ sample medical instruction dataset, removing PII and inconsistencies.",
-          "Fine-tuned with QLoRA on a single A100 GPU, keeping memory use in check.",
-          "Used DPO to penalise unsafe or hallucinated medical advice.",
+          "Data preparation for a 50k+ sample medical instruction dataset, removing PII and inconsistencies.",
+          "QLoRA fine-tuning sized to fit a single A100 GPU.",
+          "DPO alignment to penalise unsafe or hallucinated medical advice.",
         ],
         tech: ["PyTorch", "Hugging Face", "QLoRA", "DPO", "Python", "AWS", "Fine-tuning"],
       },
@@ -283,13 +283,13 @@
         role: "AI Training & Model Evaluation Engineer",
         company: "Independent Contractor",
         aliases: [ // names visitors might use in the chat
-          "contract work", "contracting", "contractor", "your team", "development team", "team size", "training platform", "training platforms",
+          "contract work", "contracting", "contractor", "training platform", "training platforms",
           "snorkel", "mercor", "handshake",
         ],
         type: "AI training platforms",
         location: "Remote",
         period: "Jan 2025 – Present",
-        summary: "Contract work with my development team on AI training platforms: prompt authoring, rubric-based evaluation and red teaming.",
+        summary: "Prompt authoring, rubric-based evaluation and red teaming on AI training platforms.",
         highlights: [
           "Work with my development team of about 15 engineers, all experienced in software development and AI, on contracts for AI training platforms such as Snorkel, Mercor and Handshake.",
           "Author prompts, edge cases and evaluation examples that stress-test model reasoning, tool use and software-development ability under ambiguous instructions.",
@@ -369,6 +369,10 @@
         keywords: ["services", "what can you help", "help with", "what do you offer", "can you build", "work on my", "my project", "my startup", "my product"],
         answer: "I can help with three kinds of work:\n• **AI/ML engineering**: fine-tuning models, RAG systems and inference APIs\n• **LLM evaluation**: rubrics, red teaming, reviewing model output and AI-generated code\n• **Full-stack products**: React/Next.js frontends on FastAPI, Django or Node.js backends\n\nMessage me on Telegram with what you're working on.",
         links: [{ label: "Message me on Telegram", href: "https://t.me/Atenna110" }],
+      },
+      {
+        keywords: ["your team", "team size", "how big", "how many engineers", "how many people", "development team", "who do you work with"],
+        answer: "My development team has **about 15 engineers**, all experienced in software development and AI. Since 2025 we've worked together on contracts for AI training platforms such as Snorkel, Mercor and Handshake.",
       },
       {
         keywords: ["work on now", "working on now", "currently working", "currently doing", "current role", "current job", "do these days","red team", "red teaming", "evaluation work","evaluate models", "llm evaluation", "model evaluation", "ai training", "rlhf", "rubric", "rubrics"],

@@ -199,11 +199,13 @@
     return null;
   }
 
+  // Label for use mid-sentence: "full-stack", "backend", but "AI & ML" and "LLM evaluation" unchanged.
   const categoryLabel = (data, id) =>
-    (arr(data.projectCategories).find((c) => c.id === id) || {}).label || id;
+    ((arr(data.projectCategories).find((c) => c.id === id) || {}).label || id)
+      .replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
 
   function jobDetail(job, data) {
-    let text = bold(job.role) + " at " + bold(job.company) + (job.period ? " (" + job.period + ")" : "");
+    let text = bold(job.role) + " · " + job.company + (job.period ? " (" + job.period + ")" : "");
     if (job.summary) text += "\n" + job.summary;
     for (const h of arr(job.highlights)) text += "\n• " + h;
     return reply(data, "experience", text, [{ label: "Full experience", href: "#experience" }]);
@@ -214,17 +216,25 @@
     const keys = names.map(normalize);
     const used = arr(data.projects).filter((p) => arr(p.tech).some((t) => keys.includes(normalize(t))));
     let text = "Yes, I work with " + list(names.map(bold)) + ".";
-    if (used.length) text += " You can see it in " + list(used.map((p) => bold(p.name))) + ".";
+    if (used.length) {
+      // Name at most three projects so the reply stays short.
+      const shown = used.slice(0, 3).map((p) => bold(p.name));
+      if (used.length > 3) shown.push(used.length - 3 + " more on the site");
+      text += " You can see it in " + list(shown) + ".";
+    }
     return reply(data, "skills", text, [{ label: "All skills", href: "#skills" }]);
   }
 
   const TOPICS = {
     about(data) {
-      let text = "I'm " + bold(data.name);
-      if (data.role) text += ", " + data.role;
-      if (data.location) text += ", based in " + data.location;
-      text += ".";
-      if (arr(data.about)[0]) text += "\n\n" + data.about[0];
+      // The first About paragraph already introduces me; build an intro only if it's missing.
+      let text = arr(data.about)[0];
+      if (!text) {
+        text = "I'm " + bold(data.name);
+        if (data.role) text += ", " + data.role;
+        if (data.location) text += ", based in " + data.location;
+        text += ".";
+      }
       return reply(data, "about", text, [{ label: "More about me", href: "#about" }]);
     },
 
