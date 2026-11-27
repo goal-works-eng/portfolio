@@ -22,6 +22,7 @@
     resumeEmail: "sentercsu@gmail.com", // shown on the résumé only, in place of Telegram
     website: "", // set to the new domain (e.g. "https://example.com") once it's live; the résumé shows it
     resumeUrl: "assets/Kazuki_Nagayama_Resume.pdf",
+    sourceRepo: "goal-works-eng/portfolio", // footer shows "Updated <date>" from its latest commit; "" to hide
     languages: ["English"],
 
     socials: [

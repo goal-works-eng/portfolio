@@ -245,6 +245,34 @@
     );
     $("#footer-text").textContent = "© " + new Date().getFullYear() + " " + (data.name || "") +
       (data.location ? " · " + data.location : "");
+    showLastUpdated();
+  }
+
+  // "Updated <date>" from the repository's latest commit (GitHub public API).
+  // Cached for the browser session; silently skipped if the request fails.
+  function showLastUpdated() {
+    const repo = data.sourceRepo;
+    if (!repo || !window.fetch) return;
+    const key = "last-updated:" + repo;
+    const render = (iso) => {
+      const date = new Date(iso);
+      if (isNaN(date)) return;
+      const label = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      $("#footer-text").append(" · Updated ", el("time", { datetime: iso, text: label }));
+    };
+    try {
+      const cached = sessionStorage.getItem(key);
+      if (cached) return render(cached);
+    } catch (e) { /* storage unavailable */ }
+    fetch("https://api.github.com/repos/" + repo + "/commits?per_page=1", { headers: { Accept: "application/vnd.github+json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((list) => {
+        const iso = list && list[0] && list[0].commit && list[0].commit.committer && list[0].commit.committer.date;
+        if (!iso) return;
+        try { sessionStorage.setItem(key, iso); } catch (e) { /* storage unavailable */ }
+        render(iso);
+      })
+      .catch(() => { /* offline or rate-limited: leave the footer as is */ });
   }
 
   /* ---------- chat ---------- */
