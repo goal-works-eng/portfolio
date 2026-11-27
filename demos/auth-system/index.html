@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Secure Authentication System · Live demo</title>
-  <meta name="description" content="Live demo: JWT access tokens, HttpOnly refresh cookies, refresh-token rotation and reuse detection.">
+  <title>Secure Authentication System · Kazuki Nagayama</title>
+  <meta name="description" content="Kazuki Nagayama's project: JWT access tokens, HttpOnly refresh cookies, refresh-token rotation and reuse detection.">
   <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="stylesheet" href="../demo.css">
   <style>
@@ -19,14 +19,14 @@
 <body>
   <header class="demo-bar">
     <a class="back" href="../../index.html#projects">← Back to portfolio</a>
-    <span class="kind">Live demo</span>
+    <span class="kind">My project</span>
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">◐</button>
   </header>
 
   <main class="demo">
     <h1>Secure Authentication System</h1>
     <p class="lede">Short-lived JWT access tokens, a refresh token in an HttpOnly cookie, rotation on every refresh, and automatic revocation when a stolen refresh token is replayed. Sign in, let the token expire, refresh it, then try the attacks.</p>
-    <p class="note">Rebuilt as an in-browser demo. The original was client work under NDA (Python/Django with Redis); here the "server" runs in your browser so you can watch every step. Tokens are really signed and verified with HMAC-SHA256 through WebCrypto.</p>
+    <p class="note">My working sample of this project, rebuilt to run in your browser. The original was client work under NDA (Python/Django with Redis); here the "server" runs in your browser so you can watch every step. Tokens are really signed and verified with HMAC-SHA256 through WebCrypto.</p>
     <div class="stack"><span>JWT (HS256)</span><span>WebCrypto</span><span>PBKDF2 password hashing</span><span>Refresh-token rotation</span><span>Reuse detection</span></div>
 
     <div class="grid two">
