@@ -15,8 +15,9 @@
   --shadow: 0 12px 40px rgba(24, 24, 27, 0.14);
   --radius: 14px;
   --width: 1040px;
-  /* Space kept clear at the bottom right for Netlify's "Powered by Netlify" badge. */
-  --badge-space: 4.25rem;
+  /* Gap below the chat button and panel. Raised when a host badge is on the page
+     (Netlify's "Powered by Netlify"); app.js detects it and adds .has-host-badge. */
+  --badge-space: 1.25rem;
   color-scheme: light;
 }
 
@@ -53,6 +54,8 @@
     color-scheme: dark;
   }
 }
+
+:root.has-host-badge { --badge-space: 4.25rem; }
 
 /* ---------- base ---------- */
 
@@ -437,7 +440,7 @@ h1 {
   section { padding: 3rem 0; }
   .hero { padding: 3.5rem 0 3rem; }
   /* Full screen on phones, but stop above the badge so it can't cover the input. */
-  .chat-panel { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; padding-bottom: calc(var(--badge-space) - 1rem); }
+  .chat-panel { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; padding-bottom: max(0px, calc(var(--badge-space) - 1rem)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

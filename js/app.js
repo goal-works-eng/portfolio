@@ -571,7 +571,18 @@
     document.head.append(script);
   }
 
+  // Hosts like Netlify (Free plan) inject a badge in the bottom-right corner.
+  // When it's present, lift the chat button above it; otherwise keep it low.
+  function watchHostBadge() {
+    const check = () => document.documentElement.classList.toggle(
+      "has-host-badge", Boolean(document.querySelector("#nl-badge-frame, .nl-wrap"))
+    );
+    check();
+    new MutationObserver(check).observe(document.body, { childList: true });
+  }
+
   renderPage();
+  watchHostBadge();
   addStructuredData();
   document.documentElement.classList.remove("js-pending"); // reveal the hero in one go
   setModeLabel();
