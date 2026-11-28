@@ -6,7 +6,7 @@
    Uses the same ANTHROPIC_API_KEY (and optional CHAT_MODEL) as the chat. */
 import Anthropic from "@anthropic-ai/sdk";
 import { betaJSONSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/beta/json-schema";
-import { MODEL, fallbackParams, json, clientIp, createRateLimiter } from "../lib/shared.mjs";
+import { model, fallbackParams, json, clientIp, createRateLimiter } from "../lib/shared.mjs";
 
 const rateLimited = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 20 }); // demo runs per visitor
 
@@ -127,7 +127,7 @@ class RefusalError extends Error {}
 
 async function ask(client, { system, prompt, schema }) {
   const response = await client.beta.messages.parse({
-    model: MODEL,
+    model: model(),
     max_tokens: 4000,
     output_config: { effort: "low", format: betaJSONSchemaOutputFormat(schema) },
     system,

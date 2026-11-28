@@ -8,7 +8,7 @@
      CHAT_MODEL         optional, defaults to claude-opus-5-5 */
 import Anthropic from "@anthropic-ai/sdk";
 import portfolio from "../../js/data.js";
-import { MODEL, fallbackParams, json, clientIp, createRateLimiter } from "../lib/shared.mjs";
+import { model, fallbackParams, json, clientIp, createRateLimiter } from "../lib/shared.mjs";
 
 const MAX_MESSAGES = 12; // conversation turns sent to the model
 const MAX_USER_CHARS = 600; // per visitor message
@@ -149,7 +149,7 @@ export default async (req, context) => {
   client ||= new Anthropic();
 
   const params = {
-    model: MODEL,
+    model: model(),
     max_tokens: 4000,
     output_config: { effort: "low" }, // short conversational answers
     system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],

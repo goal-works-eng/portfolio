@@ -3,14 +3,15 @@
    the bundler includes it wherever it's imported. */
 
 // Model for both functions; override with the CHAT_MODEL environment variable.
-export const MODEL = process.env.CHAT_MODEL || "claude-opus-5-5";
+// Read at call time: on Cloudflare the environment is filled in per request.
+export const model = () => process.env.CHAT_MODEL || "claude-opus-5-5";
 
 // Models that accept server-side refusal fallbacks (fallbacks: "default").
 const FALLBACK_MODELS = new Set(["claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"]);
 
 // Extra request params that retry a safety decline on a fallback model server-side.
-export const fallbackParams = (model = MODEL) =>
-  FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {};
+export const fallbackParams = (name = model()) =>
+  FALLBACK_MODELS.has(name) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {};
 
 // JSON response that's never cached.
 export const json = (body, status = 200) =>

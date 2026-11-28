@@ -5,4 +5,4 @@ Disallow: /scripts/
 Disallow: /tests/
 Disallow: /node_modules/
 
-Sitemap: https://goal-works.netlify.app/sitemap.xml
+Sitemap: https://portfolio.goal-works.workers.dev/sitemap.xml
