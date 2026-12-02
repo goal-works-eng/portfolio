@@ -1,0 +1,12 @@
+# Security headers for every page and file.
+# Read by both Cloudflare (Workers static assets) and Netlify.
+# Deliberately no script-src/default-src: per Netlify's docs a strict script
+# policy would also block the "Powered by Netlify" badge on the Free plan.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()
+  Cross-Origin-Opener-Policy: same-origin

@@ -24,11 +24,11 @@ jobs:
 
       - name: Check JavaScript syntax
         run: |
-          for f in js/*.js demos/*.js demos/*/main.js netlify/functions/*.mjs netlify/lib/*.mjs scripts/*.mjs tests/*.js tests/*.mjs; do
+          for f in js/*.js demos/*.js demos/*/main.js netlify/functions/*.mjs netlify/lib/*.mjs worker/*.mjs scripts/*.mjs tests/*.js tests/*.mjs; do
             node --check "$f"
           done
 
-      # Chat answers + both Netlify Functions against a local mock of the
+      # Chat answers, both API handlers and the Worker routing, against a mock of the
       # Claude API. No API key or network access to Anthropic is needed.
       - name: Run tests
         run: npm test

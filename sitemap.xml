@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Uses the live address; update when the custom domain is live. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://goal-works.netlify.app/</loc><lastmod>2026-11-27</lastmod><priority>1.0</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/auth-system/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/clinical-nlp/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/code-safety/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/codeprove/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/enterprise-rag/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/eval-dashboard/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/llm-judge/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/property-saas/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/resume-analyzer/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/vision-pipeline/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
-  <url><loc>https://goal-works.netlify.app/demos/wallet/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/</loc><lastmod>2026-11-27</lastmod><priority>1.0</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/auth-system/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/clinical-nlp/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/code-safety/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/codeprove/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/enterprise-rag/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/eval-dashboard/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/llm-judge/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/property-saas/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/resume-analyzer/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/vision-pipeline/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://portfolio.goal-works.workers.dev/demos/wallet/</loc><lastmod>2026-11-27</lastmod><priority>0.7</priority></url>
 </urlset>

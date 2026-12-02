@@ -1,0 +1,17 @@
+# Files that are part of the repository but not of the public site.
+# Same format as .gitignore. Used by Cloudflare (wrangler.jsonc → assets).
+.git
+.github
+.gitignore
+.assetsignore
+node_modules
+netlify
+netlify.toml
+worker
+wrangler.jsonc
+tests
+scripts
+package.json
+package-lock.json
+README.md
+.wrangler
