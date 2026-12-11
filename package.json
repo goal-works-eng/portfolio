@@ -7,6 +7,6 @@
     "test": "node tests/chat-engine.test.js && node tests/chat-function.test.mjs && node tests/demo-function.test.mjs && node tests/worker.test.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0"
+    "@anthropic-ai/sdk": "^1.18.0"
   }
 }
