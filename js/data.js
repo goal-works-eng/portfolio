@@ -61,22 +61,28 @@
     summary:
       "AI/ML and full-stack engineer with 10 years of experience shipping production software, now focused on LLM evaluation and AI training. Builds and fine-tunes language and vision models, RAG workflows and authenticated inference APIs, and evaluates model output and AI-generated code against rubrics for correctness, safety and instruction adherence.",
 
+    /* Skill groups. `keywords` (optional) are other words visitors use for a group,
+       so the offline chat can answer "what databases do you use?" with that group. */
     skills: [
       {
         group: "AI / ML engineering",
         items: ["Python", "PyTorch", "Hugging Face", "Fine-tuning", "RAG", "Embeddings", "Vector search", "LangChain", "OpenCV", "Machine learning"],
+        keywords: ["ai engineering", "ml engineering", "deep learning", "llms", "llm", "language models", "nlp"],
       },
       {
         group: "LLM evaluation",
         items: ["Model evaluation", "Prompt engineering", "Evaluation rubrics", "LLM red teaming", "Instruction adherence", "Code review", "Data annotation", "Functional testing"],
+        keywords: ["evals", "ai evaluation", "llm testing", "model testing", "annotation", "labelling", "labeling"],
       },
       {
         group: "Full-stack",
         items: ["TypeScript", "JavaScript", "React", "Next.js", "Node.js", "FastAPI", "Django", "REST APIs", "Tailwind CSS"],
+        keywords: ["frontend", "front-end", "front end", "backend", "back-end", "back end", "full stack", "fullstack", "full-stack", "web development", "web apps", "apis"],
       },
       {
         group: "Data & infrastructure",
         items: ["PostgreSQL", "MongoDB", "Redis", "Docker", "AWS", "CI/CD", "Automated testing"],
+        keywords: ["database", "databases", "sql", "cloud", "devops", "infrastructure", "deployment", "hosting", "testing"],
       },
     ],
 
@@ -379,7 +385,7 @@
         answer: "About **10 years**. I started as a software engineer in 2016, moved through full-stack SaaS work, spent 2023–2024 as a senior AI/ML and full-stack engineer, and have worked on AI training and model evaluation since 2025.",
       },
       {
-        keywords: ["services", "what can you help", "help with", "what do you offer", "can you build", "work on my", "my project", "my startup", "my product"],
+        keywords: ["services", "what can you help", "help with", "what do you offer", "can you build", "can you make", "build me", "make me", "a website", "my website", "website like this", "work on my", "my project", "my startup", "my product"],
         answer: "I can help with three kinds of work:\n• **AI/ML engineering**: fine-tuning models, RAG systems and inference APIs\n• **LLM evaluation**: rubrics, red teaming, reviewing model output and AI-generated code\n• **Full-stack products**: React/Next.js frontends on FastAPI, Django or Node.js backends\n\nMessage me on Telegram with what you're working on.",
         links: [{ label: "Message me on Telegram", href: "https://t.me/Atenna110" }],
       },
@@ -392,7 +398,11 @@
         answer: "Since 2025 I've worked as a contractor with my development team (about 15 engineers with software and AI backgrounds), mainly on **AI training platforms** such as Snorkel, Mercor and Handshake. I write prompts and edge cases that stress-test reasoning and tool use, score model answers and AI-generated code against rubrics for correctness, safety and instruction adherence, and document recurring failure patterns so data quality and grading consistency improve.",
       },
       {
-        keywords: ["demo", "demos", "live demo", "live site", "live sites", "try it", "nda", "can i see it", "sample", "samples", "view project"],
+        keywords: ["nda", "ndas", "non-disclosure", "confidential", "confidentiality"],
+        answer: "Yes. Most of my client work has been under NDA. That's why each project here links to my own working sample with sample data rather than the client's code or data.",
+      },
+      {
+        keywords: ["demo", "demos", "live demo", "live site", "live sites", "try it", "can i see it", "sample", "samples", "view project"],
         answer: "Every project links to **my own working sample** on this site: open any project card and click View project. My client work was under NDA, so these versions use sample data instead of the clients' data. Pitch59 links to the real live site.",
       },
       {

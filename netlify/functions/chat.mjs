@@ -34,7 +34,7 @@ function buildSystemPrompt(p) {
     summary: p.summary,
     about: p.about,
     services: p.services,
-    skills: p.skills,
+    skills: (p.skills || []).map(({ group, items }) => ({ group, items })), // not the chat-only keywords
     experience: p.experience,
     education: p.education,
     projects: p.projects.map(({ aliases, featured, ...project }) => project),

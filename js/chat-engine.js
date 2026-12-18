@@ -57,7 +57,7 @@
   // keyword or phrase -> weight. The highest total wins; 1.5 is the minimum to count.
   const INTENTS = {
     contact: { contact: 2, email: 2, mail: 1.5, reach: 1.5, linkedin: 2, github: 1.5, twitter: 1.5, social: 1.5, socials: 1.5, phone: 1.5, connect: 1.5, message: 1, "get in touch": 3 },
-    availability: { hire: 2, hiring: 2, available: 2, availability: 2, freelance: 2, opportunity: 1.5, opportunities: 1.5, recruiter: 1.5, recruiting: 1.5, contract: 1, "open to": 2, "work together": 2, "work with you": 2, "looking for": 1 },
+    availability: { hire: 2, hiring: 2, available: 2, availability: 2, freelance: 2, freelancer: 2, freelancing: 2, opportunity: 1.5, opportunities: 1.5, recruiter: 1.5, recruiting: 1.5, contract: 1, "open to": 2, "work together": 2, "work with you": 2, "looking for": 1 },
     resume: { resume: 3, cv: 3, "curriculum vitae": 3 },
     location: { located: 2, location: 2, based: 2, live: 1.5, city: 1.5, country: 1.5, timezone: 2, "time zone": 2, remote: 1.5, relocate: 2, "where are you": 2 },
     education: { education: 2, study: 2, studied: 2, degree: 2, university: 2, college: 2, school: 1.5, graduate: 1.5, graduated: 1.5, certification: 2, certifications: 2, certified: 2, qualification: 2, qualifications: 2 },
@@ -105,6 +105,18 @@
     );
   }
 
+  // "tell me about the RAG project": one project whose name contains a word from the
+  // question. Only for a singular "project", so "AI projects" still lists a category.
+  const GENERIC_WORDS = new Set(["the", "a", "an", "and", "of", "for", "with", "in", "on", "to", "about", "tell", "me", "more",
+    "your", "you", "my", "what", "which", "is", "was", "show", "that", "this", "project", "app", "application", "platform", "system"]);
+
+  function findProjectByWord(q, data) {
+    if (!/\bproject\b/.test(q)) return null;
+    const words = q.split(" ").filter((w) => w.length >= 3 && !GENERIC_WORDS.has(w));
+    const matches = arr(data.projects).filter((p) => normalize(p.name).split(/[\s-]+/).some((w) => words.includes(w)));
+    return matches.length === 1 ? matches[0] : null;
+  }
+
   function findJob(q, data) {
     return arr(data.experience).find((job) =>
       [job.company].concat(arr(job.aliases)).some((n) => has(q, normalize(n)))
@@ -123,10 +135,17 @@
         // One- and two-letter names ("C", "Go", "R") are ordinary words too,
         // so only accept them in an explicit "do you know…" style question.
         if (key.length <= 2 && !asksAboutSkill) continue;
-        if (has(q, key)) found.push({ name: item, group: group.group });
+        if (has(q, key) || has(q, key + "s")) found.push({ name: item, group: group.group });
       }
     }
     return found;
+  }
+
+  // "what databases do you use?" -> the group whose name or keywords match
+  function findSkillGroup(q, data) {
+    return arr(data.skills).find((g) =>
+      [g.group].concat(arr(g.keywords)).some((k) => has(q, normalize(k)))
+    );
   }
 
   // "do you know rust?" where Rust isn't listed -> "rust"
@@ -226,6 +245,15 @@
     return reply(data, "skills", text, [{ label: "All skills", href: "#skills" }]);
   }
 
+  function skillGroupAnswer(group, data) {
+    const label = String(group.group).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+    const text = "For " + bold(label) + " I work with " + list(arr(group.items)) + ".";
+    return reply(data, "skills", text, [{ label: "All skills", href: "#skills" }]);
+  }
+
+  // Profiles visitors ask for by name. If one isn't listed, the reply says so.
+  const PLATFORMS = { github: "GitHub", linkedin: "LinkedIn", twitter: "X (Twitter)", instagram: "Instagram", facebook: "Facebook" };
+
   const TOPICS = {
     about(data) {
       // The first About paragraph already introduces me; build an intro only if it's missing.
@@ -281,13 +309,19 @@
       return reply(data, null, text, [{ label: "Experience and education", href: "#experience" }]);
     },
 
-    contact(data) {
+    contact(data, q) {
       const socials = arr(data.socials);
-      let text = data.email
+      const listed = socials.map((s) => normalize(s.label)).join(" ");
+      let missing = "";
+      for (const key in PLATFORMS) {
+        if (has(q || "", key) && !listed.includes(key)) { missing = "I don't list a " + PLATFORMS[key] + " profile on this site. "; break; }
+      }
+      if (!missing && !data.email && /\b(?:email|e-mail|mail)\b/.test(q || "")) missing = "I don't list an email address on this site. ";
+      let text = missing + (data.email
         ? "Email is the best way to reach me: " + bold(data.email) + "."
         : socials.length
           ? "The best way to reach me is " + list(socials.map((s) => bold(s.label))) + "."
-          : "Contact details aren't on this site yet.";
+          : "Contact details aren't on this site yet.");
       if (data.phone) text += " You can also call me on " + bold(data.phone) + ".";
       const call = data.phone && { label: "Call", href: "tel:" + data.phone.replace(/[^\d+]/g, "") };
       const links = data.email ? [emailLink(data)].concat(socialLinks(data)) : socialLinks(data);
@@ -357,7 +391,7 @@
     const q = expandAliases(normalize(question));
     if (!q) return greeting(data);
 
-    const project = findProject(q, data);
+    const project = findProject(q, data) || findProjectByWord(q, data);
     if (project) return projectDetail(project, data);
 
     // "LLM evaluation projects", "full stack projects": a project list, not a topic answer.
@@ -373,6 +407,9 @@
 
       const skills = findSkills(q, data);
       if (skills.length) return skillAnswer(skills, data);
+
+      const group = findSkillGroup(q, data);
+      if (group) return skillGroupAnswer(group, data);
 
       const term = unlistedSkill(q);
       if (term) {
