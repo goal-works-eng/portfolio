@@ -1,7 +1,8 @@
 // Loads every page of the site in headless Chrome, at a phone width and a desktop width,
 // and checks what a visitor would notice: script errors, files that fail to load,
 // pages that scroll sideways, images without alt text and pages that render empty.
-// The AI endpoints aren't served here, so pages run in their offline modes.
+// The AI endpoints aren't available here, so pages run in their offline modes; a last
+// check drives the chat while its backend fails and expects the offline fallback.
 //
 // Needs Chrome, Chromium or Edge (set CHROME_PATH to point at one). Without a browser it
 // skips locally and fails in CI. Uses the DevTools protocol directly: no dependencies.
@@ -34,14 +35,21 @@ if (!browser) {
   process.exit(process.env.CI ? 1 : 0);
 }
 
-// Static server for the site. /api/* is not served, like a static preview.
+// Static server for the site. /api/chat answers 502 like a backend whose Claude calls fail;
+// the rest of /api/* is not served, like a static preview.
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".pdf": "application/pdf",
   ".xml": "application/xml", ".txt": "text/plain",
 };
+let chatRequests = 0;
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  if (p === "/api/chat" && req.method === "POST") {
+    chatRequests++;
+    res.writeHead(502, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ error: "The assistant is unavailable right now.", reason: "test" }));
+  }
   if (p.endsWith("/")) p += "index.html";
   const file = path.join(site, p);
   if (p.startsWith("/api/") || !file.startsWith(site) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
@@ -170,6 +178,57 @@ for (const width of WIDTHS) {
     } else {
       console.log("ok   " + name);
     }
+  }
+}
+
+// The chat when the AI backend keeps failing: every question still gets an (offline)
+// answer, and after two failures in a row the chat stops calling the backend and its
+// header stops claiming to be the AI assistant.
+{
+  const name = "chat falls back to offline answers when the AI backend fails";
+  const loaded = new Promise((resolve) => {
+    const onLoad = (msg) => { if (msg.method === "Page.loadEventFired") { listeners.delete(onLoad); resolve(); } };
+    listeners.add(onLoad);
+  });
+  await send("Page.navigate", { url: origin + "/" });
+  await loaded;
+  await sleep(500);
+  chatRequests = 0;
+  const result = await evaluate(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const label = () => document.getElementById("chat-mode").textContent;
+    const replies = () => document.querySelectorAll("#chat-log .msg.bot:not(.typing)").length;
+    const input = document.getElementById("chat-input");
+    const form = document.getElementById("chat-form");
+    const labels = [label()];
+    document.getElementById("chat-launcher").click();
+    await wait(300);
+    const answered = [];
+    for (const q of ["What do you work on now?", "What's your tech stack?", "Where are you based?"]) {
+      const before = replies();
+      input.value = q;
+      form.requestSubmit();
+      for (let i = 0; i < 80 && (replies() <= before || document.querySelector("#chat-log .typing")); i++) await wait(100);
+      answered.push(replies() > before);
+      labels.push(label());
+    }
+    return { labels, answered };
+  })()`);
+  const problems = [];
+  if (!result) problems.push("could not run the chat");
+  else {
+    const [start, afterOne, afterTwo, afterThree] = result.labels;
+    if (!/AI assistant/.test(start)) problems.push("header should start as the AI assistant, got: " + start);
+    if (!/AI assistant/.test(afterOne)) problems.push("one failure should not switch modes yet, got: " + afterOne);
+    if (/AI assistant/.test(afterTwo) || /AI assistant/.test(afterThree)) problems.push("header still claims AI after two failures: " + afterThree);
+    if (result.answered.includes(false)) problems.push("a question got no answer: " + JSON.stringify(result.answered));
+    if (chatRequests !== 2) problems.push(`expected 2 requests to the AI backend, got ${chatRequests}`);
+  }
+  if (problems.length) {
+    failed++;
+    console.log("FAIL " + name + "\n       " + problems.join("\n       "));
+  } else {
+    console.log("ok   " + name);
   }
 }
 
