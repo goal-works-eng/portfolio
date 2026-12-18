@@ -96,7 +96,7 @@ GitHub Actions runs both on every push and pull request.
 **Cloudflare (main host):** the repository is connected with Workers Builds, which runs `npx wrangler deploy` on every push to `main` using `wrangler.jsonc`.
 
 1. In the Cloudflare dashboard, open the `portfolio` Worker → **Settings → Variables and Secrets** and add `ANTHROPIC_API_KEY` as a **Secret**. Optionally add `CHAT_MODEL` (default `claude-opus-5-5`).
-2. Set a monthly spend limit for the key in the Claude Console. Each visitor is limited to 30 chat messages and 20 AI sample runs per 10 minutes.
+2. Set a monthly spend limit for the key in the Claude Console. Each visitor is limited to 30 chat messages and 20 AI sample runs per 10 minutes. On Cloudflare there are also per-minute caps (10 messages, 6 sample runs) from the rate limiting bindings in `wrangler.jsonc`. These are shared across Worker instances; if your Cloudflare account already uses rate-limit namespace IDs `1001` or `1002`, change them there.
 
 **Netlify (backup host):** import the repository; `netlify.toml` sets everything. Add `ANTHROPIC_API_KEY` under **Site configuration → Environment variables**.
 
