@@ -1,0 +1,4 @@
+# Claude API key for the AI chat and the AI project samples.
+# Optional: without it, the site answers with its offline engine.
+# For local runs, copy this file to .dev.vars (never committed) and run `npx wrangler dev`.
+ANTHROPIC_API_KEY=

@@ -62,4 +62,10 @@
   status = 404
   force = true
 
+[[redirects]]
+  from = "/.dev.vars*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # Security headers live in the _headers file (shared with Cloudflare).

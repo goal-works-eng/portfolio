@@ -1,12 +1,20 @@
 {
   "name": "kazuki-nagayama-portfolio",
   "private": true,
-  "description": "Portfolio site with an AI chat assistant and live project samples (static site + a Cloudflare Worker; also runs on Netlify).",
+  "description": "Developer portfolio with an AI chat assistant (Claude) and in-browser project samples. Static site, no build step; runs on Cloudflare Workers or Netlify.",
+  "license": "MIT",
   "scripts": {
     "resume": "node scripts/build-resume.mjs",
     "test": "node tests/chat-engine.test.js && node tests/chat-function.test.mjs && node tests/demo-function.test.mjs && node tests/worker.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ANTHROPIC_API_KEY": {
+        "description": "Optional. A Claude API key from the [Claude Console](https://platform.claude.com/settings/keys) for the AI chat and AI project samples. Without it, the site answers with its offline engine; you can add it later under **Settings → Variables and Secrets**."
+      }
+    }
   }
 }
