@@ -15,6 +15,7 @@ const server = http.createServer((req, res) => {
     lastRequest = { url: req.url, headers: req.headers, body: JSON.parse(raw || "{}") };
     res.setHeader("content-type", "application/json");
     if (mode === "auth") { res.statusCode = 401; return res.end(JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } })); }
+    if (mode === "badrequest") { res.statusCode = 400; return res.end(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "Your credit balance is too low" } })); }
     if (mode === "ratelimit") { res.statusCode = 429; res.setHeader("x-should-retry", "false"); return res.end(JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "slow down" } })); }
     const base = { id: "msg_test", type: "message", role: "assistant", model: lastRequest.body.model, usage: { input_tokens: 10, output_tokens: 5 } };
     if (lastRequest.body.stream) return streamSse(res, base);
@@ -166,10 +167,24 @@ await check("stream: bad API key still returns 503 before streaming", async () =
   mode = "ok";
 });
 
+await check("error replies carry a reason code (rejected key, API error)", async () => {
+  mode = "auth";
+  let body = await (await post({ messages: [{ role: "user", content: "x" }] }, "8.1.1.1")).json();
+  assert(body.reason === "api_key_rejected", "auth reason " + JSON.stringify(body));
+  mode = "badrequest";
+  const res = await post({ messages: [{ role: "user", content: "x" }] }, "8.1.1.2");
+  body = await res.json();
+  assert(res.status === 502 && body.reason === "claude_api_400_invalid_request_error", res.status + " " + JSON.stringify(body));
+  assert(!JSON.stringify(body).includes("credit balance"), "API message must not leak: " + JSON.stringify(body));
+  mode = "ok";
+});
+
 await check("missing API key -> 503", async () => {
   delete process.env.ANTHROPIC_API_KEY;
   const res = await post({ messages: [{ role: "user", content: "x" }] }, "8.8.8.8");
   assert(res.status === 503, "status " + res.status);
+  const again = await post({ messages: [{ role: "user", content: "x" }] }, "8.8.8.9");
+  assert((await again.json()).reason === "api_key_missing", "missing reason");
 });
 
 server.close();

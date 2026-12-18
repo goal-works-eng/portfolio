@@ -37,3 +37,12 @@ export function createRateLimiter({ windowMs, max }) {
     return recent.length > max;
   };
 }
+
+// Short reason code for a failed Claude API call, safe to show in an error reply
+// (status and error type only; never the key or request content). Helps tell a
+// missing key, a rejected key and an account or model problem apart from outside.
+export function apiErrorReason(error) {
+  const status = error && error.status;
+  const type = error && error.error && error.error.error && error.error.error.type;
+  return status ? "claude_api_" + status + (type ? "_" + type : "") : "unexpected_error";
+}

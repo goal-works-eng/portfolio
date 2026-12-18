@@ -8,7 +8,7 @@
      CHAT_MODEL         optional, defaults to claude-opus-5-5 */
 import Anthropic from "@anthropic-ai/sdk";
 import portfolio from "../../js/data.js";
-import { model, fallbackParams, json, clientIp, createRateLimiter } from "../lib/shared.mjs";
+import { model, fallbackParams, json, clientIp, createRateLimiter, apiErrorReason } from "../lib/shared.mjs";
 
 const MAX_MESSAGES = 12; // conversation turns sent to the model
 const MAX_USER_CHARS = 600; // per visitor message
@@ -133,7 +133,7 @@ async function streamReply(params) {
 
 export default async (req, context) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
-  if (!process.env.ANTHROPIC_API_KEY) return json({ error: "Chat is not configured" }, 503);
+  if (!process.env.ANTHROPIC_API_KEY) return json({ error: "Chat is not configured", reason: "api_key_missing" }, 503);
 
   if (rateLimited(clientIp(req, context))) return json({ error: "Too many messages. Please try again in a few minutes." }, 429);
 
@@ -177,17 +177,17 @@ export default async (req, context) => {
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError) {
       console.error("chat: ANTHROPIC_API_KEY was rejected");
-      return json({ error: "Chat is not configured" }, 503);
+      return json({ error: "Chat is not configured", reason: "api_key_rejected" }, 503);
     }
     if (error instanceof Anthropic.RateLimitError) {
-      return json({ error: "The assistant is busy. Please try again shortly." }, 429);
+      return json({ error: "The assistant is busy. Please try again shortly.", reason: apiErrorReason(error) }, 429);
     }
     if (error instanceof Anthropic.APIError) {
       console.error(`chat: API error ${error.status}: ${error.message}`);
-      return json({ error: "The assistant is unavailable right now." }, 502);
+      return json({ error: "The assistant is unavailable right now.", reason: apiErrorReason(error) }, 502);
     }
     console.error("chat: unexpected error", error);
-    return json({ error: "The assistant is unavailable right now." }, 502);
+    return json({ error: "The assistant is unavailable right now.", reason: "unexpected_error" }, 502);
   }
 };
 
