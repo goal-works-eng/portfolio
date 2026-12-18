@@ -80,11 +80,14 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "pages-test-"));
 const args = ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"];
 if (process.env.CI) args.unshift("--no-sandbox"); // CI containers often lack the user namespaces Chrome's sandbox needs
-const chrome = spawn(browser, args, { stdio: "ignore" });
+const chrome = spawn(browser, args, { stdio: ["ignore", "ignore", "pipe"] });
+let chromeLog = ""; // the browser's last error output, shown if it fails to start
+chrome.stderr.on("data", (chunk) => { chromeLog = (chromeLog + chunk).slice(-2000); });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let wsUrl;
-for (let i = 0; i < 100 && !wsUrl; i++) {
+// A busy CI runner can take several seconds to start the browser, so allow up to 30.
+for (let i = 0; i < 300 && !wsUrl && chrome.exitCode === null; i++) {
   await sleep(100);
   try {
     const port = fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0].trim();
@@ -93,7 +96,9 @@ for (let i = 0; i < 100 && !wsUrl; i++) {
   } catch { /* not up yet */ }
 }
 if (!wsUrl) {
-  console.log("FAIL the browser did not start: " + browser);
+  console.log("FAIL the browser did not start: " + browser +
+    (chrome.exitCode !== null ? " (exited with code " + chrome.exitCode + ")" : " (no debugging port after 30 s)") +
+    (chromeLog.trim() ? "\n       " + chromeLog.trim().split("\n").slice(-8).join("\n       ") : ""));
   chrome.kill();
   server.close();
   process.exit(1);
