@@ -57,6 +57,24 @@ const cases = [
   ["What languages do you code in?", "Here's what I work with"],
   ["Am I talking to a human?", "automated"],
   ["What's the weather on Mars?", "don't have an answer"],
+  // Project named by one distinctive word, including inside a hyphenated name
+  ["Tell me about the RAG project", "**Enterprise RAG Knowledge Base**"],
+  ["Tell me about the judge project", "**LLM-as-a-Judge Arena**"],
+  ["Show me your AI projects", "My AI & ML projects"],
+  // Skill groups by keyword, and plural skill names
+  ["What databases do you use?", "PostgreSQL, MongoDB, Redis"],
+  ["Do you do frontend?", "React, Next.js"],
+  ["Do you work with LLMs?", "**AI / ML engineering**"],
+  ["Do you do code reviews?", "**Code review**"],
+  ["Where have you worked?", "Here's where I've worked"],
+  // Profiles and contact details that aren't listed
+  ["Can I see your GitHub?", "I don't list a GitHub profile"],
+  ["What is your email?", "I don't list an email address"],
+  ["How do I contact you?", "The best way to reach me is **Telegram**"],
+  // FAQ and intent additions
+  ["Do you sign NDAs?", "under NDA"],
+  ["Are you a freelancer?", "available for new projects"],
+  ["Can you make me a website like this?", "three kinds of work"],
 ];
 
 let failed = 0;
