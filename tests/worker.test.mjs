@@ -50,5 +50,54 @@ await check("other paths are served from the static assets", async () => {
   assert(assetCalls.includes("/demos/codeprove/"), "assets not called: " + assetCalls);
 });
 
+// Per-minute caps from Cloudflare's rate limiting bindings.
+const limiterCalls = [];
+const fakeLimiter = (allowed) => ({
+  async limit({ key }) { limiterCalls.push(key); return { success: limiterCalls.filter((k) => k === key).length <= allowed }; },
+});
+const limitedEnv = { ...env, CHAT_LIMITER: fakeLimiter(2), DEMO_LIMITER: { async limit() { throw new Error("binding down"); } } };
+const postAs = (p, ip, body, e = limitedEnv) => worker.fetch(new Request("https://portfolio.example" + p, {
+  method: "POST", headers: { "content-type": "application/json", ...(ip ? { "CF-Connecting-IP": ip } : {}) }, body: JSON.stringify(body),
+}), e);
+
+await check("visitors under the per-minute cap reach the handler", async () => {
+  for (let i = 0; i < 2; i++) {
+    const res = await postAs("/api/chat", "198.51.100.1", { messages: [] });
+    assert(res.status === 400, "request " + (i + 1) + " status " + res.status);
+  }
+});
+
+await check("a visitor over the per-minute cap gets a 429 before the handler runs", async () => {
+  const res = await postAs("/api/chat", "198.51.100.1", { messages: [] });
+  const body = await res.json();
+  assert(res.status === 429 && body.reason === "rate_limited" && /wait a minute/.test(body.error), res.status + " " + JSON.stringify(body));
+  assert(res.headers.get("Cache-Control") === "no-store", "cache header " + res.headers.get("Cache-Control"));
+});
+
+await check("the cap is per visitor IP", async () => {
+  const res = await postAs("/api/chat", "198.51.100.2", { messages: [] });
+  assert(res.status === 400, "status " + res.status);
+  assert(limiterCalls.includes("198.51.100.2"), "limiter keys: " + limiterCalls);
+});
+
+await check("GET requests and requests without an IP aren't counted", async () => {
+  const before = limiterCalls.length;
+  const get = await worker.fetch(new Request("https://portfolio.example/api/chat"), limitedEnv);
+  assert(get.status === 405, "GET status " + get.status);
+  const noIp = await postAs("/api/chat", null, { messages: [] });
+  assert(noIp.status === 400, "no-IP status " + noIp.status);
+  assert(limiterCalls.length === before, "limiter was called");
+});
+
+await check("if the limiter fails, the request still goes through", async () => {
+  const res = await postAs("/api/demo", "198.51.100.3", { task: "nope" });
+  assert(res.status === 400, "status " + res.status);
+});
+
+await check("without the bindings (e.g. local runs) nothing is limited", async () => {
+  const res = await postAs("/api/chat", "198.51.100.1", { messages: [] }, env);
+  assert(res.status === 400, "status " + res.status);
+});
+
 console.log(failed ? `\n${failed} failed` : "\nall passed");
 process.exit(failed ? 1 : 0);
