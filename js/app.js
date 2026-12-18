@@ -285,6 +285,7 @@
   const endpoint = (data.chat && data.chat.endpoint) || "";
   const history = []; // { role: "user" | "assistant", content } sent to the AI
   let aiAvailable = Boolean(endpoint) && window.location.protocol !== "file:";
+  let aiFailures = 0; // AI requests that failed in a row
   let greeted = false;
   let busy = false;
 
@@ -472,8 +473,15 @@
     if (aiAvailable) {
       try {
         reply = await askAI(onPartial);
+        aiFailures = 0;
       } catch (error) {
         console.warn("AI chat unavailable, using offline answers:", error.message);
+        // One failure may be a blip; after two in a row, stop waiting on the AI for
+        // this visit and say so in the header, since the answers are now offline ones.
+        if (++aiFailures >= 2 && aiAvailable) {
+          aiAvailable = false;
+          setModeLabel();
+        }
       }
     }
     log.removeAttribute("aria-busy");
