@@ -65,7 +65,7 @@
         <div><label for="status">Status</label><select id="status"><option value="">Any</option><option>Available</option><option>Reserved</option><option>Leased</option></select></div>
         <div><label for="sort">Sort</label><select id="sort"><option value="price">Price ↑</option><option value="-price">Price ↓</option><option value="-updated">Recently updated</option></select></div>
       </div>
-      <div class="table-wrap" style="margin-top:1rem"><table id="listings"></table></div>
+      <div class="table-wrap" style="margin-top:1rem" tabindex="0" role="region" aria-label="Property listings"><table id="listings"></table></div>
       <div class="pager" id="pager"></div>
       <p class="status" id="edit-status"></p>
     </section>
@@ -78,7 +78,7 @@
       </section>
       <section class="panel">
         <h2>Role permissions</h2>
-        <div class="table-wrap"><table class="perm" id="perm"></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Role permissions"><table class="perm" id="perm"></table></div>
         <p class="muted small" style="margin-top:.75rem">Agents can only change listings assigned to them. Viewers can't edit anything. Owner contact details are visible to admins only.</p>
       </section>
     </div>

@@ -17,5 +17,8 @@
         "description": "Optional. A Claude API key from the [Claude Console](https://platform.claude.com/settings/keys) for the AI chat and AI project samples. Without it, the site answers with its offline engine; you can add it later under **Settings → Variables and Secrets**."
       }
     }
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1"
   }
 }

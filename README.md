@@ -25,7 +25,7 @@ A developer portfolio with an **AI chat assistant** that answers visitors' quest
 - **Working project samples**: each project links to an interactive version under [`/demos/`](demos/). Client work was under NDA, so those samples use sample data.
 - **3D hero**: a rotating network sphere drawn on a canvas with no 3D library; it pauses off-screen and respects reduced-motion settings.
 - **One source of truth**: [`js/data.js`](js/data.js) drives the page, both chat engines and the printable résumé.
-- **Quality**: automated tests on every pull request, zero axe-core accessibility violations, and a social preview card for shared links.
+- **Quality**: every page is tested in a real browser on each pull request (layout, script errors and axe-core accessibility checks in both themes), and every page has its own link-preview card.
 
 ## Projects
 
@@ -87,7 +87,7 @@ To run the AI endpoints too, copy `.dev.vars.example` to `.dev.vars`, put your C
 ## Tests
 
 - `npm test` runs the chat-answer checks, both API handlers and the Worker's routing against a local mock of the Claude API (no API key needed). It also checks every page's title, description, canonical URL and link-preview card against `sitemap.xml` and the image files.
-- `npm run test:pages` opens every page in headless Chrome at 320 px and 1280 px and fails on script errors, files that don't load, sideways scrolling, images without alt text and empty pages. It also asks the chat three questions while the AI backend fails, and checks that each still gets an answer and that the chat switches to offline mode after two failures. It finds Chrome, Chromium or Edge by itself (or set `CHROME_PATH`).
+- `npm run test:pages` opens every page in headless Chrome at 320 px (dark theme) and 1280 px (light theme) and fails on script errors, files that don't load, sideways scrolling, images without alt text, empty pages and accessibility problems found by [axe-core](https://github.com/dequelabs/axe-core) (WCAG 2.2 A/AA). It also asks the chat three questions while the AI backend fails, and checks that each still gets an answer and that the chat switches to offline mode after two failures. It finds Chrome, Chromium or Edge by itself (or set `CHROME_PATH`).
 
 GitHub Actions runs both on every push and pull request.
 

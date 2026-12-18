@@ -1,20 +1,25 @@
 // Loads every page of the site in headless Chrome, at a phone width and a desktop width,
 // and checks what a visitor would notice: script errors, files that fail to load,
-// pages that scroll sideways, images without alt text and pages that render empty.
+// pages that scroll sideways, images without alt text, pages that render empty, and
+// accessibility problems axe-core can detect (WCAG 2.2 A/AA and best practices).
 // The AI endpoints aren't available here, so pages run in their offline modes; a last
 // check drives the chat while its backend fails and expects the offline fallback.
 //
 // Needs Chrome, Chromium or Edge (set CHROME_PATH to point at one). Without a browser it
-// skips locally and fails in CI. Uses the DevTools protocol directly: no dependencies.
+// skips locally and fails in CI. Drives the browser over the DevTools protocol directly;
+// axe-core (a dev dependency) is the only package it uses.
 import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
 const site = path.resolve(process.argv[2] || fileURLToPath(new URL("..", import.meta.url)));
-const WIDTHS = [320, 1280]; // smallest common phone, and a laptop
+// Smallest common phone, and a laptop. Each width also gets a colour theme, so axe checks
+// contrast in both themes without loading every page twice.
+const VIEWS = [{ width: 320, theme: "dark" }, { width: 1280, theme: "light" }];
 const LOAD_TIMEOUT = 15000;
 
 function findBrowser() {
@@ -28,6 +33,15 @@ function findBrowser() {
   ];
   return candidates.find((p) => p && fs.existsSync(p));
 }
+
+let axeSource = null;
+try { axeSource = fs.readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"); } catch { /* not installed */ }
+if (!axeSource) {
+  if (process.env.CI) { console.log("FAIL axe-core is not installed (run npm ci)"); process.exit(1); }
+  console.log("note axe-core is not installed, so accessibility checks are skipped (run npm install)");
+}
+const AXE_RUN = `axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] })
+  .then((r) => r.violations.map((v) => v.id + " (" + v.impact + "): " + v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")))`;
 
 const browser = findBrowser();
 if (!browser) {
@@ -139,8 +153,9 @@ const INSPECT = `(async () => {
 })()`;
 
 let failed = 0;
-for (const width of WIDTHS) {
+for (const { width, theme } of VIEWS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 780 : 800, deviceScaleFactor: 1, mobile: width < 600 });
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
   for (const page of pages) {
     const problems = [];
     const onEvent = (msg) => {
@@ -163,6 +178,12 @@ for (const width of WIDTHS) {
     if (!(await loaded)) problems.push("did not finish loading in " + LOAD_TIMEOUT / 1000 + " s");
     await sleep(700); // let scripts render and idle work start
     const result = await evaluate(INSPECT);
+    let violations = [];
+    if (axeSource) {
+      await evaluate(axeSource);
+      violations = await evaluate(AXE_RUN);
+      if (!Array.isArray(violations)) violations = ["axe-core could not run on this page"];
+    }
     listeners.delete(onEvent);
 
     if (!result) problems.push("could not inspect the page");
@@ -171,7 +192,8 @@ for (const width of WIDTHS) {
       if (result.noAlt.length) problems.push("images without alt: " + result.noAlt.join(", "));
       if (result.textLength < 100) problems.push("page looks empty");
     }
-    const name = `${page} at ${width}px`;
+    for (const v of violations) problems.push("accessibility: " + v);
+    const name = `${page} at ${width}px (${theme})`;
     if (problems.length) {
       failed++;
       console.log("FAIL " + name + "\n       " + [...new Set(problems)].join("\n       "));
