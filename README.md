@@ -86,7 +86,10 @@ To run the AI endpoints too, copy `.dev.vars.example` to `.dev.vars`, put your C
 
 ## Tests
 
-`npm test` runs the chat-answer checks, both API handlers and the Worker's routing against a local mock of the Claude API (no API key needed). GitHub Actions runs the same on every push and pull request.
+- `npm test` runs the chat-answer checks, both API handlers and the Worker's routing against a local mock of the Claude API (no API key needed).
+- `npm run test:pages` opens every page in headless Chrome at 320 px and 1280 px and fails on script errors, files that don't load, sideways scrolling, images without alt text and empty pages. It finds Chrome, Chromium or Edge by itself (or set `CHROME_PATH`).
+
+GitHub Actions runs both on every push and pull request.
 
 ## Deploy
 

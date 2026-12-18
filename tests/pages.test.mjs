@@ -1,0 +1,181 @@
+// Loads every page of the site in headless Chrome, at a phone width and a desktop width,
+// and checks what a visitor would notice: script errors, files that fail to load,
+// pages that scroll sideways, images without alt text and pages that render empty.
+// The AI endpoints aren't served here, so pages run in their offline modes.
+//
+// Needs Chrome, Chromium or Edge (set CHROME_PATH to point at one). Without a browser it
+// skips locally and fails in CI. Uses the DevTools protocol directly: no dependencies.
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const site = path.resolve(process.argv[2] || fileURLToPath(new URL("..", import.meta.url)));
+const WIDTHS = [320, 1280]; // smallest common phone, and a laptop
+const LOAD_TIMEOUT = 15000;
+
+function findBrowser() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  ];
+  return candidates.find((p) => p && fs.existsSync(p));
+}
+
+const browser = findBrowser();
+if (!browser) {
+  console.log((process.env.CI ? "FAIL" : "skip") + " no Chrome, Chromium or Edge found (set CHROME_PATH)");
+  process.exit(process.env.CI ? 1 : 0);
+}
+
+// Static server for the site. /api/* is not served, like a static preview.
+const TYPES = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".pdf": "application/pdf",
+  ".xml": "application/xml", ".txt": "text/plain",
+};
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  if (p.endsWith("/")) p += "index.html";
+  const file = path.join(site, p);
+  if (p.startsWith("/api/") || !file.startsWith(site) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    res.writeHead(404, { "Content-Type": "text/plain" });
+    return res.end("not found");
+  }
+  res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+// Start the browser on a free debugging port; Chrome writes the port to DevToolsActivePort.
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "pages-test-"));
+const args = ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"];
+if (process.env.CI) args.unshift("--no-sandbox"); // CI containers often lack the user namespaces Chrome's sandbox needs
+const chrome = spawn(browser, args, { stdio: "ignore" });
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let wsUrl;
+for (let i = 0; i < 100 && !wsUrl; i++) {
+  await sleep(100);
+  try {
+    const port = fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0].trim();
+    const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    wsUrl = list.find((t) => t.type === "page")?.webSocketDebuggerUrl;
+  } catch { /* not up yet */ }
+}
+if (!wsUrl) {
+  console.log("FAIL the browser did not start: " + browser);
+  chrome.kill();
+  server.close();
+  process.exit(1);
+}
+
+const ws = new WebSocket(wsUrl);
+await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+let nextId = 0;
+const pending = new Map();
+const listeners = new Set();
+ws.onmessage = (event) => {
+  const msg = JSON.parse(event.data);
+  if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); } else if (msg.method) listeners.forEach((fn) => fn(msg));
+};
+const send = (method, params = {}) => new Promise((resolve) => {
+  const id = ++nextId;
+  pending.set(id, resolve);
+  ws.send(JSON.stringify({ id, method, params }));
+});
+const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.result?.value;
+await send("Page.enable");
+await send("Runtime.enable");
+await send("Network.enable");
+
+const pages = [
+  "/", "/resume.html", "/404.html",
+  ...fs.readdirSync(path.join(site, "demos"))
+    .filter((d) => fs.existsSync(path.join(site, "demos", d, "index.html")))
+    .map((d) => `/demos/${d}/`),
+];
+
+// Runs in the page after it has loaded.
+// Sideways scrolling: content wider than the screen, unless the page clips it on purpose
+// (overflow-x: clip/hidden on <html> or <body>). scrollTo() can't be used to probe this,
+// because phone browsers widen the layout viewport to fit wide content instead.
+const INSPECT = `(async () => {
+  const root = document.documentElement;
+  const clips = (el) => /^(clip|hidden)$/.test(getComputedStyle(el).overflowX);
+  const sideways = clips(root) || clips(document.body) ? 0 : Math.max(0, root.scrollWidth - root.clientWidth);
+  const wide = [];
+  if (sideways > 0) {
+    const vw = document.documentElement.clientWidth;
+    for (const el of document.querySelectorAll("body *")) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.right > vw + 1 && getComputedStyle(el).position !== "fixed") {
+        wide.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\\s+/).join(".") : ""));
+        if (wide.length === 4) break;
+      }
+    }
+  }
+  return {
+    sideways,
+    wide,
+    noAlt: [...document.images].filter((img) => !img.hasAttribute("alt")).map((img) => img.getAttribute("src")),
+    textLength: document.body.innerText.trim().length,
+  };
+})()`;
+
+let failed = 0;
+for (const width of WIDTHS) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 780 : 800, deviceScaleFactor: 1, mobile: width < 600 });
+  for (const page of pages) {
+    const problems = [];
+    const onEvent = (msg) => {
+      if (msg.method === "Runtime.exceptionThrown") {
+        problems.push("script error: " + (msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text).split("\n")[0]);
+      } else if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") {
+        problems.push("console.error: " + msg.params.args.map((a) => a.value ?? a.description).join(" "));
+      } else if (msg.method === "Network.responseReceived") {
+        const { url, status } = msg.params.response;
+        if (status >= 400 && url.startsWith(origin) && !url.startsWith(origin + "/api/")) problems.push(`${status} ${url.slice(origin.length)}`);
+      }
+    };
+    listeners.add(onEvent);
+    const loaded = new Promise((resolve) => {
+      const onLoad = (msg) => { if (msg.method === "Page.loadEventFired") { listeners.delete(onLoad); resolve(true); } };
+      listeners.add(onLoad);
+      setTimeout(() => { listeners.delete(onLoad); resolve(false); }, LOAD_TIMEOUT);
+    });
+    await send("Page.navigate", { url: origin + page });
+    if (!(await loaded)) problems.push("did not finish loading in " + LOAD_TIMEOUT / 1000 + " s");
+    await sleep(700); // let scripts render and idle work start
+    const result = await evaluate(INSPECT);
+    listeners.delete(onEvent);
+
+    if (!result) problems.push("could not inspect the page");
+    else {
+      if (result.sideways > 0) problems.push(`scrolls sideways by ${result.sideways}px (${result.wide.join(", ") || "element not found"})`);
+      if (result.noAlt.length) problems.push("images without alt: " + result.noAlt.join(", "));
+      if (result.textLength < 100) problems.push("page looks empty");
+    }
+    const name = `${page} at ${width}px`;
+    if (problems.length) {
+      failed++;
+      console.log("FAIL " + name + "\n       " + [...new Set(problems)].join("\n       "));
+    } else {
+      console.log("ok   " + name);
+    }
+  }
+}
+
+ws.close();
+chrome.kill();
+server.close();
+try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* the browser may still hold files on Windows */ }
+console.log(failed ? `\n${failed} failed` : "\nall passed");
+process.exit(failed ? 1 : 0);

@@ -5,7 +5,8 @@
   "license": "MIT",
   "scripts": {
     "resume": "node scripts/build-resume.mjs",
-    "test": "node tests/chat-engine.test.js && node tests/chat-function.test.mjs && node tests/demo-function.test.mjs && node tests/worker.test.mjs"
+    "test": "node tests/chat-engine.test.js && node tests/chat-function.test.mjs && node tests/demo-function.test.mjs && node tests/worker.test.mjs",
+    "test:pages": "node tests/pages.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0"
