@@ -1,12 +1,23 @@
 # Kazuki Nagayama · Portfolio
 
 [![Tests](https://github.com/goal-works-eng/portfolio/actions/workflows/test.yml/badge.svg)](https://github.com/goal-works-eng/portfolio/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Live site: [portfolio.goal-works.workers.dev](https://portfolio.goal-works.workers.dev/)**
 
-[![Portfolio preview: I build AI products, and I make sure the models behind them hold up.](assets/og-image.png)](https://portfolio.goal-works.workers.dev/)
+A developer portfolio with an **AI chat assistant** that answers visitors' questions about your work, and a **working sample of every project** that runs in the browser. Plain HTML, CSS and JavaScript with no build step; all content comes from one file. It's free to reuse as a template for your own portfolio ([how](#use-it-for-your-own-portfolio)).
 
-Portfolio of a Senior AI/ML & Full-Stack Engineer: an AI chat assistant that answers questions about my work, and a working sample of every project that you can try in the browser.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/goal-works-eng/portfolio)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/goal-works-eng/portfolio)
+
+[![The portfolio with the chat assistant open, answering "What do you work on now?"](.github/screenshots/chat.png)](https://portfolio.goal-works.workers.dev/)
+
+<table>
+  <tr>
+    <td><a href="https://portfolio.goal-works.workers.dev/demos/eval-dashboard/"><img src=".github/screenshots/eval-dashboard.png" alt="LLM Evaluation Dashboard sample: rubric scores for three models"></a></td>
+    <td><a href="https://portfolio.goal-works.workers.dev/demos/vision-pipeline/"><img src=".github/screenshots/vision-pipeline.png" alt="Vision pipeline sample: a labelled image dataset with mislabelled examples to find"></a></td>
+  </tr>
+</table>
 
 ## Highlights
 
@@ -64,10 +75,14 @@ The site runs on **Cloudflare Workers** (static assets + `worker/index.mjs` for 
 | `_headers` | Security headers, read by both Cloudflare and Netlify. |
 | `netlify.toml` | Netlify (backup host) settings. |
 | `tests/`, `.github/workflows/test.yml` | Tests and the GitHub Actions workflow. |
+| `.dev.vars.example` | The secret the Worker reads (`ANTHROPIC_API_KEY`); copy to `.dev.vars` for local runs. |
+| `LICENSE` | MIT License for the code. |
 
 ## Run locally
 
-Open `index.html` in a browser. The chat and AI samples use their offline modes locally, because the API runs on the host (`npx wrangler dev` runs the Worker locally).
+Open `index.html` in a browser. The chat and AI samples use their offline modes, because the API runs on the host.
+
+To run the AI endpoints too, copy `.dev.vars.example` to `.dev.vars`, put your Claude API key in it (the file is git-ignored), and run `npx wrangler dev`.
 
 ## Tests
 
@@ -84,8 +99,22 @@ Open `index.html` in a browser. The chat and AI samples use their offline modes 
 
 Without the key the site still works: the chat and AI samples switch to offline modes and say so.
 
+## Use it for your own portfolio
+
+1. Click **Use this template** at the top of this page (or fork the repository).
+2. Edit [`js/data.js`](js/data.js): name, role, contact links, skills, projects, experience and FAQ. The page, both chat engines and the résumé all read from it, so there's no other copy of your content to keep in sync.
+3. Find and replace across the repository: `Kazuki Nagayama` with your name, and `https://portfolio.goal-works.workers.dev` with your site's address. This updates page titles, social preview tags, demo footers, `sitemap.xml` and `robots.txt`. Then rewrite the `description` meta tags in `index.html`.
+4. Replace the images in `assets/` (favicon, `apple-touch-icon.png`, and `og-image.png` at 1200×630 for link previews). Set `resumeUrl` in `js/data.js` and run `npm run resume` to print your résumé to PDF.
+5. Keep, change or delete the samples in `demos/`. Each project in `js/data.js` links its sample through its `demo` field.
+6. Update the expected answers in `tests/chat-engine.test.js` to match your content, then run `npm test`.
+7. Deploy with one of the buttons at the top, then add `ANTHROPIC_API_KEY` as a secret if the setup page didn't ask for it (see [Deploy](#deploy)). The key is optional: without it the chat answers from your data with the offline engine.
+
 ## Update content
 
 1. Edit `js/data.js`. Once the custom domain is live, set `website` there and update the domain in `index.html` (social card), `sitemap.xml` and `robots.txt`.
 2. Run `npm run resume` to regenerate the PDF (needs Chrome or Edge).
 3. Open a pull request; the site redeploys when it's merged.
+
+## License
+
+The code is under the [MIT License](LICENSE). The personal content (the text in `js/data.js`, the résumé PDF and the images in `assets/`) describes me and isn't part of that license; replace it with your own.
