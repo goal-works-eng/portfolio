@@ -91,6 +91,16 @@ To run the AI endpoints too, copy `.dev.vars.example` to `.dev.vars`, put your C
 
 GitHub Actions runs both on every push and pull request.
 
+## Live site check
+
+[`.github/workflows/live-check.yml`](.github/workflows/live-check.yml) runs [`scripts/check-live.mjs`](scripts/check-live.mjs) once a day against the deployed site. It checks that:
+- every page in `sitemap.xml`, the résumé and the social preview image load
+- the live code matches `main`, which catches deploys that stopped
+- the security headers are set and internal files aren't served
+- the AI chat gives a real answer (one short Claude API call a day)
+
+If anything fails, GitHub emails the repository owner, and the log names the problem, for example `claude_api_400_invalid_request_error` when the Claude account is out of credits. Run it any time from **Actions → Live site check → Run workflow**, or locally with `node scripts/check-live.mjs [url]` (`SKIP_AI=1` skips the chat call). To check a backup host too, set the repository variable `BACKUP_SITE_URL`.
+
 ## Deploy
 
 **Cloudflare (main host):** the repository is connected with Workers Builds, which runs `npx wrangler deploy` on every push to `main` using `wrangler.jsonc`.

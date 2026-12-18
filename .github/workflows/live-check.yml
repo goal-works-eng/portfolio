@@ -1,0 +1,35 @@
+name: Live site check
+
+# Once a day, checks the deployed site the way visitors reach it: every page loads, the
+# live code matches main, security headers are set, internal files are hidden and the AI
+# chat answers (one short Claude API call). If anything fails, GitHub emails the
+# repository owner. Run it any time from the Actions tab ("Run workflow").
+#
+# To also check a backup host, set a repository variable BACKUP_SITE_URL
+# (Settings → Secrets and variables → Actions → Variables), e.g. https://example.netlify.app
+on:
+  schedule:
+    - cron: "17 6 * * *"   # 06:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check the main site
+        run: node scripts/check-live.mjs
+
+      - name: Check the backup site
+        if: ${{ always() && vars.BACKUP_SITE_URL != '' }}
+        env:
+          SITE_URL: ${{ vars.BACKUP_SITE_URL }}
+        run: node scripts/check-live.mjs
