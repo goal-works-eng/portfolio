@@ -86,7 +86,7 @@ To run the AI endpoints too, copy `.dev.vars.example` to `.dev.vars`, put your C
 
 ## Tests
 
-- `npm test` runs the chat-answer checks, both API handlers and the Worker's routing against a local mock of the Claude API (no API key needed).
+- `npm test` runs the chat-answer checks, both API handlers and the Worker's routing against a local mock of the Claude API (no API key needed). It also checks every page's title, description, canonical URL and link-preview card against `sitemap.xml` and the image files.
 - `npm run test:pages` opens every page in headless Chrome at 320 px and 1280 px and fails on script errors, files that don't load, sideways scrolling, images without alt text and empty pages. It also asks the chat three questions while the AI backend fails, and checks that each still gets an answer and that the chat switches to offline mode after two failures. It finds Chrome, Chromium or Edge by itself (or set `CHROME_PATH`).
 
 GitHub Actions runs both on every push and pull request.
@@ -107,7 +107,7 @@ Without the key the site still works: the chat and AI samples switch to offline 
 1. Click **Use this template** at the top of this page (or fork the repository).
 2. Edit [`js/data.js`](js/data.js): name, role, contact links, skills, projects, experience and FAQ. The page, both chat engines and the résumé all read from it, so there's no other copy of your content to keep in sync.
 3. Find and replace across the repository: `Kazuki Nagayama` with your name, and `https://portfolio.goal-works.workers.dev` with your site's address. This updates page titles, social preview tags, demo footers, `sitemap.xml` and `robots.txt`. Then rewrite the `description` meta tags in `index.html`.
-4. Replace the images in `assets/` (favicon, `apple-touch-icon.png`, and `og-image.png` at 1200×630 for link previews). Set `resumeUrl` in `js/data.js` and run `npm run resume` to print your résumé to PDF.
+4. Replace the images in `assets/`: the favicon, `apple-touch-icon.png`, `og-image.png` (the 1200×630 link preview for the home page) and `og/<sample>.png` (one preview per sample, also 1200×630; a screenshot of the sample's page works well). Set `resumeUrl` in `js/data.js` and run `npm run resume` to print your résumé to PDF.
 5. Keep, change or delete the samples in `demos/`. Each project in `js/data.js` links its sample through its `demo` field.
 6. Update the expected answers in `tests/chat-engine.test.js` to match your content, then run `npm test`.
 7. Deploy with one of the buttons at the top, then add `ANTHROPIC_API_KEY` as a secret if the setup page didn't ask for it (see [Deploy](#deploy)). The key is optional: without it the chat answers from your data with the offline engine.
