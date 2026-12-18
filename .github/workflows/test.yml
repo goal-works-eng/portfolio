@@ -32,3 +32,8 @@ jobs:
       # Claude API. No API key or network access to Anthropic is needed.
       - name: Run tests
         run: npm test
+
+      # Every page in headless Chrome (preinstalled on the runner) at phone and desktop
+      # widths: script errors, missing files, sideways scrolling, images without alt text.
+      - name: Check pages in a browser
+        run: npm run test:pages
