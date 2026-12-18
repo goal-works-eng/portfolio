@@ -6,7 +6,7 @@
    Uses the same ANTHROPIC_API_KEY (and optional CHAT_MODEL) as the chat. */
 import Anthropic from "@anthropic-ai/sdk";
 import { betaJSONSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/beta/json-schema";
-import { model, fallbackParams, json, clientIp, createRateLimiter } from "../lib/shared.mjs";
+import { model, fallbackParams, json, clientIp, createRateLimiter, apiErrorReason } from "../lib/shared.mjs";
 
 const rateLimited = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 20 }); // demo runs per visitor
 
@@ -145,7 +145,7 @@ let client;
 
 export default async (req, context) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
-  if (!process.env.ANTHROPIC_API_KEY) return json({ error: "AI demos are not configured" }, 503);
+  if (!process.env.ANTHROPIC_API_KEY) return json({ error: "AI demos are not configured", reason: "api_key_missing" }, 503);
 
   if (rateLimited(clientIp(req, context))) return json({ error: "Too many demo runs. Please try again in a few minutes." }, 429);
 
@@ -173,15 +173,15 @@ export default async (req, context) => {
     if (error instanceof RefusalError) return json({ error: "The model declined this input. Try different text." }, 422);
     if (error instanceof Anthropic.AuthenticationError) {
       console.error("demo: ANTHROPIC_API_KEY was rejected");
-      return json({ error: "AI demos are not configured" }, 503);
+      return json({ error: "AI demos are not configured", reason: "api_key_rejected" }, 503);
     }
-    if (error instanceof Anthropic.RateLimitError) return json({ error: "The AI is busy. Please try again shortly." }, 429);
+    if (error instanceof Anthropic.RateLimitError) return json({ error: "The AI is busy. Please try again shortly.", reason: apiErrorReason(error) }, 429);
     if (error instanceof Anthropic.APIError) {
       console.error(`demo: API error ${error.status}: ${error.message}`);
-      return json({ error: "The AI is unavailable right now." }, 502);
+      return json({ error: "The AI is unavailable right now.", reason: apiErrorReason(error) }, 502);
     }
     console.error("demo: unexpected error", error);
-    return json({ error: "The AI is unavailable right now." }, 502);
+    return json({ error: "The AI is unavailable right now.", reason: "unexpected_error" }, 502);
   }
 };
 
