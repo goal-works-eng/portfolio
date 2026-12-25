@@ -9,7 +9,7 @@
     "test:pages": "node tests/pages.test.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0"
+    "@anthropic-ai/sdk": "^1.24.0"
   },
   "cloudflare": {
     "bindings": {
