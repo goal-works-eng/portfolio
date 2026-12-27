@@ -21,6 +21,8 @@ const site = path.resolve(process.argv[2] || fileURLToPath(new URL("..", import.
 // contrast in both themes without loading every page twice.
 const VIEWS = [{ width: 320, theme: "dark" }, { width: 1280, theme: "light" }];
 const LOAD_TIMEOUT = 15000;
+const COMMAND_TIMEOUT = 30000; // one browser command, such as an axe-core run
+const TOTAL_TIMEOUT = 5 * 60000; // the whole run; it normally takes a minute or two
 
 function findBrowser() {
   const candidates = [
@@ -83,6 +85,13 @@ if (process.env.CI) args.unshift("--no-sandbox"); // CI containers often lack th
 const chrome = spawn(browser, args, { stdio: ["ignore", "ignore", "pipe"] });
 let chromeLog = ""; // the browser's last error output, shown if it fails to start
 chrome.stderr.on("data", (chunk) => { chromeLog = (chromeLog + chunk).slice(-2000); });
+// A page whose script never finishes blocks the browser, so stop instead of hanging.
+let current = "starting the browser";
+setTimeout(() => {
+  console.log(`FAIL stopped after ${TOTAL_TIMEOUT / 60000} minutes, while on: ${current}`);
+  chrome.kill();
+  process.exit(1);
+}, TOTAL_TIMEOUT).unref();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let wsUrl;
@@ -113,9 +122,11 @@ ws.onmessage = (event) => {
   const msg = JSON.parse(event.data);
   if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); } else if (msg.method) listeners.forEach((fn) => fn(msg));
 };
+// Resolves without a result if the browser doesn't answer in time, so the page is reported as failed.
 const send = (method, params = {}) => new Promise((resolve) => {
   const id = ++nextId;
-  pending.set(id, resolve);
+  const timer = setTimeout(() => { pending.delete(id); resolve({ error: { message: method + " timed out" } }); }, COMMAND_TIMEOUT);
+  pending.set(id, (msg) => { clearTimeout(timer); resolve(msg); });
   ws.send(JSON.stringify({ id, method, params }));
 });
 const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.result?.value;
@@ -162,6 +173,8 @@ for (const { width, theme } of VIEWS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 780 : 800, deviceScaleFactor: 1, mobile: width < 600 });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
   for (const page of pages) {
+    const name = `${page} at ${width}px (${theme})`;
+    current = name;
     const problems = [];
     const onEvent = (msg) => {
       if (msg.method === "Runtime.exceptionThrown") {
@@ -198,7 +211,6 @@ for (const { width, theme } of VIEWS) {
       if (result.textLength < 100) problems.push("page looks empty");
     }
     for (const v of violations) problems.push("accessibility: " + v);
-    const name = `${page} at ${width}px (${theme})`;
     if (problems.length) {
       failed++;
       console.log("FAIL " + name + "\n       " + [...new Set(problems)].join("\n       "));
@@ -213,6 +225,7 @@ for (const { width, theme } of VIEWS) {
 // header stops claiming to be the AI assistant.
 {
   const name = "chat falls back to offline answers when the AI backend fails";
+  current = name;
   const loaded = new Promise((resolve) => {
     const onLoad = (msg) => { if (msg.method === "Page.loadEventFired") { listeners.delete(onLoad); resolve(); } };
     listeners.add(onLoad);
