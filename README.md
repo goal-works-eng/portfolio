@@ -128,6 +128,10 @@ Without the key the site still works: the chat and AI samples switch to offline 
 2. Run `npm run resume` to regenerate the PDF (needs Chrome or Edge).
 3. Open a pull request; the site redeploys when it's merged.
 
+## Contributing
+
+Bug reports and fixes are welcome. See the [contributing guide](.github/CONTRIBUTING.md).
+
 ## License
 
 The code is under the [MIT License](LICENSE). The personal content (the text in `js/data.js`, the résumé PDF and the images in `assets/`) describes me and isn't part of that license; replace it with your own.
