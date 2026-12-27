@@ -1,0 +1,41 @@
+name: Bug report
+description: Something on the site, in a project sample or in the template doesn't work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting this. Please don't include API keys or other secrets.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - Main page
+        - Chat assistant
+        - A project sample (/demos/)
+        - Résumé
+        - Setting up or deploying the template
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Add a screenshot if it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open /demos/eval-dashboard/
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 143 on Windows 11
